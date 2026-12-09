@@ -1,0 +1,33 @@
+# --- secrets: never commit ---
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.keypair.json
+relay-keypair.json
+treasury-keypair.json
+**/keys/
+id.json
+
+# --- build output ---
+node_modules/
+dist/
+.wrangler/
+target/
+.anchor/
+test-ledger/
+*.apk
+*.aab
+android/build/
+.gradle/
+
+# --- docs: only the root README is published ---
+*.md
+!/README.md
+docs/
+
+# --- local runtime state ---
+keys/
+cli/.state/
