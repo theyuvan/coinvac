@@ -1,0 +1,21 @@
+name = "failsafe-proxy"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Secrets (set with `npx wrangler secret put <NAME>`, never in this file):
+#   CG_API_KEY         CoinGecko Pro/Analyst key
+#   RPC_URL            keyed devnet RPC (optional, falls back to public devnet)
+#   FAUCET_SECRET_KEY  devnet-only prefunded wallet (base58 or JSON array)
+#   DEMO_MINT          demo "USDC" mint whose mint authority is the faucet wallet
+
+[vars]
+CG_CACHE_SECONDS = "20"
+FAUCET_SOL = "0.05"
+FAUCET_TOKENS = "10"
+
+# Push tokens (optional). Create with: npx wrangler kv namespace create PUSH_KV
+# then uncomment and paste the id.
+# [[kv_namespaces]]
+# binding = "PUSH_KV"
+# id = "<id>"
