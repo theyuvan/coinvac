@@ -1,0 +1,14 @@
+{
+  "name": "failsafe",
+  "private": true,
+  "workspaces": ["backend/core", "backend/relay", "backend/proxy", "cli"],
+  "scripts": {
+    "test": "npm -w backend/core test",
+    "typecheck": "npm -w backend/core run typecheck && npm -w backend/relay run typecheck && npm -w backend/proxy run typecheck && npm -w cli run typecheck",
+    "proxy:dev": "npm -w backend/proxy run dev",
+    "relay": "npm -w backend/relay start",
+    "admin": "npm -w backend/relay run admin --",
+    "smoke": "npm -w backend/relay run smoke",
+    "cli": "npm -w cli start"
+  }
+}
