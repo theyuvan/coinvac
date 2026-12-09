@@ -1,0 +1,12 @@
+{
+  "name": "failsafe-sms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Failsafe native Android module: SMS send/receive, relay foreground service",
+  "main": "index.ts",
+  "types": "index.ts",
+  "peerDependencies": {
+    "expo": "*",
+    "react-native": "*"
+  }
+}
