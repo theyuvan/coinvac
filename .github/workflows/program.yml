@@ -1,0 +1,42 @@
+name: program
+
+on:
+  push:
+    paths: ["backend/program/**", ".github/workflows/program.yml"]
+  pull_request:
+    paths: ["backend/program/**"]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/program
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Install Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v1.18.26/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
+      - name: Install Anchor CLI
+        run: cargo install --git https://github.com/coral-xyz/anchor --tag v0.30.1 anchor-cli --locked
+      - name: Wallet
+        run: solana-keygen new --no-bip39-passphrase -o ~/.config/solana/id.json
+      - run: npm install --no-audit --no-fund
+      # 1) Deployable build with the real declared program id (deploy it with your own keypair).
+      - run: anchor build
+      - run: mkdir -p ../../dist && cp target/deploy/failsafe.so target/idl/failsafe.json ../../dist/
+      # 2) CI has no program keypair; sync the id to a fresh one so tests can deploy locally.
+      - run: anchor keys sync
+      - run: anchor build
+      - run: anchor test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: failsafe-program
+          path: dist/
