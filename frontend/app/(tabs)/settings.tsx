@@ -17,9 +17,10 @@ import { getPhoneKey } from '@/lib/keys'
 import { smsAvailable } from '@/lib/killswitch'
 import { useBackendStatus, useHoldings, useRelays } from '@/lib/queries'
 import { useSettings } from '@/lib/settings'
+import { humanError } from '@/lib/tx'
 
 export default function Settings() {
-  const { account, disconnect } = useMobileWallet()
+  const { account, connect, disconnect } = useMobileWallet()
   const owner = account?.publicKey ?? null
   const holdings = useHoldings(owner)
   const backend = useBackendStatus()
@@ -27,7 +28,11 @@ export default function Settings() {
   const { fiat, setOnboarded } = useSettings()
   const snack = useSnack()
   const qc = useQueryClient()
-  const phone = useQuery({ queryKey: ['phoneKey'], queryFn: async () => (await getPhoneKey()).publicKey.toBase58(), staleTime: Infinity })
+  const phone = useQuery({
+    queryKey: ['phoneKey'],
+    queryFn: async () => (await getPhoneKey()).publicKey.toBase58(),
+    staleTime: Infinity,
+  })
   const [funding, setFunding] = useState(false)
   const [smsOn, setSmsOn] = useState(!!FailsafeSms?.hasPermissions())
 
@@ -43,13 +48,29 @@ export default function Settings() {
             <ListItem
               icon="wallet-outline"
               title={owner ? short(owner, 6) : 'Not connected'}
-              sub={holdings.data ? `${holdings.data.sol.toFixed(4)} SOL · ${holdings.data.tokens.length} tokens` : 'Devnet'}
+              sub={
+                holdings.data ? `${holdings.data.sol.toFixed(4)} SOL · ${holdings.data.tokens.length} tokens` : 'Devnet'
+              }
               onPress={owner ? () => copy(owner.toBase58(), 'Address') : undefined}
-              trailing={owner ? <T v="label" c={color.shell}>Copy</T> : undefined}
+              trailing={
+                owner ? (
+                  <T v="label" c={color.rescue}>
+                    Copy
+                  </T>
+                ) : undefined
+              }
               last
             />
           </Card>
-          <View style={{ flexDirection: 'row', gap: space(1), flexWrap: 'wrap' }}>
+          {!owner ? (
+            <Button
+              label="Connect wallet"
+              icon="wallet-outline"
+              big
+              onPress={() => void connect().catch((e: unknown) => snack(humanError(e)))}
+            />
+          ) : null}
+          <View style={{ flexDirection: 'row', gap: space(1), flexWrap: 'wrap', display: owner ? 'flex' : 'none' }}>
             <Button
               kind="tonal"
               label="Get test funds"
@@ -80,7 +101,13 @@ export default function Settings() {
 
         <Section title="Display">
           <Card>
-            <ListItem icon="cash-multiple" title="Currency" sub={`${fiat.toUpperCase()} · prices convert from CoinGecko`} onPress={() => router.push('/currency')} last />
+            <ListItem
+              icon="cash-multiple"
+              title="Currency"
+              sub={`${fiat.toUpperCase()} · prices convert from CoinGecko`}
+              onPress={() => router.push('/currency')}
+              last
+            />
           </Card>
         </Section>
 
@@ -89,16 +116,33 @@ export default function Settings() {
             <ListItem
               icon="message-lock-outline"
               title="SMS kill switch"
-              sub={!smsAvailable() ? 'This device cannot send SMS' : smsOn ? 'On: you can turn guards off with no internet' : 'Off: kill switch needs internet'}
+              sub={
+                !smsAvailable()
+                  ? 'This device cannot send SMS'
+                  : smsOn
+                    ? 'On: you can turn guards off with no internet'
+                    : 'Off: kill switch needs internet'
+              }
               trailing={
                 smsAvailable() && !smsOn ? (
                   <Button kind="text" label="Allow" onPress={() => void requestSmsPermissions().then(setSmsOn)} />
                 ) : smsOn ? (
-                  <T v="data" c={color.moved}>ON</T>
+                  <T v="data" c={color.safe}>
+                    ON
+                  </T>
                 ) : undefined
               }
             />
-            <ListItem icon="radio-tower" title="Relays reachable by SMS" sub={relays.data ? `${relays.data.filter((r) => r.smsNumber).length} of ${relays.data.length} relays` : 'Checking…'} last />
+            <ListItem
+              icon="radio-tower"
+              title="Relays reachable by SMS"
+              sub={
+                relays.data
+                  ? `${relays.data.filter((r) => r.smsNumber).length} of ${relays.data.length} relays`
+                  : 'Checking…'
+              }
+              last
+            />
           </Card>
         </Section>
 
@@ -116,8 +160,16 @@ export default function Settings() {
         <Section title="About">
           <Card>
             <DataRow k="Network" v="Solana devnet" />
-            <DataRow k="Server" v={be ? (be.proxy ? 'Reachable' : 'Unreachable') : 'Checking…'} c={be && !be.proxy ? color.error : color.text} />
-            <DataRow k="Program" v={be?.program ? short(PROGRAM, 6) : be ? 'Not deployed' : '…'} c={be && !be.program ? color.shell : color.text} />
+            <DataRow
+              k="Server"
+              v={be ? (be.proxy ? 'Reachable' : 'Unreachable') : 'Checking…'}
+              c={be && !be.proxy ? color.error : color.text}
+            />
+            <DataRow
+              k="Program"
+              v={be?.program ? short(PROGRAM, 6) : be ? 'Not deployed' : '…'}
+              c={be && !be.program ? color.rescue : color.text}
+            />
             <DataRow k="Relays registered" v={be ? String(be.relays) : '…'} />
             <DataRow k="Market data" v={ATTRIBUTION.replace('Data: ', '')} />
             <DataRow k="Endpoint" v={PROXY_URL.replace(/^https?:\/\//, '')} last />

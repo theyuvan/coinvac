@@ -6,11 +6,10 @@ import { Icon, type IconName } from '@/components/ui/controls'
 import { T } from '@/components/ui/text'
 import { color, space } from '@/components/ui/theme'
 
-
 const TABS: Record<string, { label: string; icon: IconName; active: IconName }> = {
-  index: { label: 'Board', icon: 'view-list-outline', active: 'view-list' },
-  ask: { label: 'Ask', icon: 'magnify', active: 'magnify' },
-  relay: { label: 'Relay', icon: 'radio-tower', active: 'radio-tower' },
+  index: { label: 'Board', icon: 'shield-outline', active: 'shield-half-full' },
+  ask: { label: 'Ask', icon: 'chart-areaspline-variant', active: 'chart-areaspline' },
+  relay: { label: 'Relay', icon: 'access-point', active: 'access-point-network' },
   settings: { label: 'Settings', icon: 'cog-outline', active: 'cog' },
 }
 
@@ -34,10 +33,10 @@ function NavBar({ state, navigateToTab }: BottomTabBarProps) {
             }}
             style={styles.item}
           >
-            <View style={[styles.indicator, { backgroundColor: focused ? color.shell : 'transparent' }]}>
-              <Icon name={focused ? t.active : t.icon} c={focused ? color.onShell : color.muted} />
+            <View style={[styles.indicator, { backgroundColor: focused ? color.rescue + '29' : 'transparent' }]}>
+              <Icon name={focused ? t.active : t.icon} c={focused ? color.rescue : color.muted} />
             </View>
-            <T v="label" c={focused ? color.text : color.muted} style={{ fontSize: 12, lineHeight: 16 }}>
+            <T v="smallStrong" c={focused ? color.text : color.muted} style={{ fontSize: 12, lineHeight: 16 }}>
               {t.label}
             </T>
           </Pressable>
@@ -49,7 +48,10 @@ function NavBar({ state, navigateToTab }: BottomTabBarProps) {
 
 export default function TabsLayout() {
   return (
-    <Tabs tabBar={(p) => <NavBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.ground } }}>
+    <Tabs
+      tabBar={(p) => <NavBar {...p} />}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.ground } }}
+    >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="ask" />
       <Tabs.Screen name="relay" />
@@ -61,10 +63,17 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    backgroundColor: color.row,
+    backgroundColor: color.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: color.line,
   },
   item: { flex: 1, height: 80, alignItems: 'center', justifyContent: 'center', gap: space(0.5) },
-  indicator: { width: 64, height: 32, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  indicator: {
+    width: 64,
+    height: 32,
+    borderRadius: 16,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 })
