@@ -18,7 +18,12 @@ export function windowLabel(secs: number): string {
   return `${Math.round(secs / 86400)} d`
 }
 
-export const TRIGGERS: { kind: TriggerKind; name: string; icon: 'water-off-outline' | 'account-group-outline' | 'trending-down' | 'swap-vertical'; what: string }[] = [
+export const TRIGGERS: {
+  kind: TriggerKind
+  name: string
+  icon: 'water-off-outline' | 'account-group-outline' | 'trending-down' | 'swap-vertical'
+  what: string
+}[] = [
   { kind: TriggerKind.LiquidityPull, name: 'Liquidity pull', icon: 'water-off-outline', what: 'Pool liquidity falls' },
   { kind: TriggerKind.PriceDrop, name: 'Price drop', icon: 'trending-down', what: 'Price falls' },
   { kind: TriggerKind.HolderDump, name: 'Holder dump', icon: 'account-group-outline', what: 'Top holders sell' },
@@ -58,7 +63,8 @@ export interface Proof {
 export function proofLine(kind: TriggerKind, t: Proof | undefined): string {
   if (!t) return 'Checking CoinGecko…'
   const chg = t.change24h !== null ? ` ${t.change24h >= 0 ? '+' : '−'}${Math.abs(t.change24h).toFixed(1)}% 24h` : ''
-  if (kind === TriggerKind.LiquidityPull) return t.reserveUsd !== null ? `Liq ${usd(t.reserveUsd)}` : 'Liquidity not reported'
+  if (kind === TriggerKind.LiquidityPull)
+    return t.reserveUsd !== null ? `Liq ${usd(t.reserveUsd)}` : 'Liquidity not reported'
   return t.priceUsd !== null ? `${price(t.priceUsd)}${chg}` : 'Price not reported'
 }
 
@@ -96,3 +102,19 @@ export function useMoney() {
     [rate, fiat],
   )
 }
+
+/**
+ * Where the guard's fall line sits on a price chart: for a price drop, the
+ * threshold below the latest price. Other triggers do not read price, so none.
+ */
+export function fallFloor(kind: TriggerKind, bps: number, lastPrice: number | null | undefined): number | null {
+  if (kind !== TriggerKind.PriceDrop || !lastPrice) return null
+  return lastPrice * (1 - bps / 10_000)
+}
+
+/** State colour for a status word. */
+export function statusTone(word: StatusWord): string {
+  return word === 'ARMED' ? '#FF6A2B' : word === 'MOVED' ? '#5CD08B' : word === 'OFF' ? '#748391' : '#7FC8EA'
+}
+
+export const statusLabel: Record<StatusWord, string> = { WATCH: 'Watching', ARMED: 'Armed', MOVED: 'Moved', OFF: 'Off' }
