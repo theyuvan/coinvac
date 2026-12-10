@@ -114,7 +114,7 @@ export default function Onboarding() {
             <T
               v="title"
               c={color.muted}
-              style={{ paddingHorizontal: space(2.5), marginTop: space(1.5), fontFamily: 'Barlow_500Medium' }}
+              style={{ paddingHorizontal: space(2.5), marginTop: space(1.5) }}
             >
               A rescue team for the tokens you hold. It acts when you can’t.
             </T>
