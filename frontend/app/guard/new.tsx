@@ -6,14 +6,23 @@ import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { fetchGuard, TriggerKind } from '@failsafe/core'
+import { CoinLogo } from '@/components/ui/bits'
+import { RidgeChart } from '@/components/ui/chart'
 import { Attribution, Notice, Screen, TopBar, useSnack } from '@/components/ui/chrome'
 import { Button, Card, Chip, ChipRow, Field, Icon, IconButton } from '@/components/ui/controls'
 import { T } from '@/components/ui/text'
 import { color, radius, risk, space } from '@/components/ui/theme'
 import { BONK, GRACE_MS } from '@/lib/config'
-import { short, TRIGGERS, triggerSentence, windowLabel } from '@/lib/guards'
+import { fallFloor, short, TRIGGERS, triggerSentence, useMoney, windowLabel } from '@/lib/guards'
 import { registerForSmsAlerts } from '@/lib/killswitch'
-import { useBackendStatus, useHoldings, useTokenLookup, useWatchedToken, type TokenHolding } from '@/lib/queries'
+import {
+  useBackendStatus,
+  useHoldings,
+  usePriceSeries,
+  useTokenLookup,
+  useWatchedToken,
+  type TokenHolding,
+} from '@/lib/queries'
 import { connection } from '@/lib/services'
 import { humanError, useWalletActions } from '@/lib/tx'
 
@@ -39,7 +48,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
     <View style={{ gap: space(1.5) }}>
       <View style={styles.stepHead}>
         <View style={styles.stepNum}>
-          <T v="dataStrong" c={color.onShell} style={{ fontSize: 14, lineHeight: 18 }}>
+          <T v="dataStrong" c={color.onRescue} style={{ fontSize: 14, lineHeight: 18 }}>
             {n}
           </T>
         </View>
@@ -66,7 +75,7 @@ function HoldingOption({ t, selected, onPress }: { t: TokenHolding; selected: bo
       android_ripple={{ color: '#FFFFFF14' }}
       style={[styles.option, selected && styles.optionOn, guarded && { opacity: 0.5 }]}
     >
-      <Icon name={selected ? 'radiobox-marked' : 'radiobox-blank'} c={selected ? color.shell : color.faint} />
+      <CoinLogo uri={cg.data?.imageUrl} symbol={sym} size={40} />
       <View style={{ flex: 1 }}>
         <T v="bodyStrong">{sym}</T>
         <T v="small" c={color.muted}>
@@ -74,6 +83,7 @@ function HoldingOption({ t, selected, onPress }: { t: TokenHolding; selected: bo
         </T>
       </View>
       <T v="data">{t.ui.toLocaleString(undefined, { maximumFractionDigits: 4 })}</T>
+      <Icon name={selected ? 'radiobox-marked' : 'radiobox-blank'} c={selected ? color.rescue : color.faint} />
     </Pressable>
   )
 }
@@ -101,6 +111,9 @@ export default function NewGuard() {
   const defaultWatch = pick && heldCg.data ? pick.mint.toBase58() : BONK
   const lookup = useTokenLookup(watchQuery.trim() || defaultWatch)
   const watch = lookup.data
+  const series = usePriceSeries(watch?.token.topPool, '1D')
+  const money = useMoney()
+  const floor = fallFloor(kind, pct * 100, watch?.token.priceUsd)
 
   const safeKey = asKey(safe)
   const safeError =
@@ -145,11 +158,16 @@ export default function NewGuard() {
   const watchSym = watch?.token.symbol.toUpperCase() ?? '…'
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: color.ground }}>
       <TopBar title="New guard" back />
       <Screen bottom={160}>
         {backend.data && !programReady ? (
-          <Notice level="caution" icon="progress-wrench" title="Signing opens once the program is on devnet" body="You can fill this in now; the Sign button turns on when it is deployed." />
+          <Notice
+            level="caution"
+            icon="progress-wrench"
+            title="Signing opens once the program is on devnet"
+            body="You can fill this in now; the Sign button turns on when it is deployed."
+          />
         ) : null}
 
         <Step n={1} title="Token to protect">
@@ -158,11 +176,22 @@ export default function NewGuard() {
               Reading your wallet…
             </T>
           ) : !holdings.data?.tokens.length ? (
-            <Notice level="info" icon="wallet-outline" title="No tokens in this wallet" body="Get test funds in Settings for 10 demo USDC, then come back." action={{ label: 'Open Settings', onPress: () => router.push('/(tabs)/settings') }} />
+            <Notice
+              level="info"
+              icon="wallet-outline"
+              title="No tokens in this wallet"
+              body="Get test funds in Settings for 10 demo USDC, then come back."
+              action={{ label: 'Open Settings', onPress: () => router.push('/(tabs)/settings') }}
+            />
           ) : (
             <View style={{ gap: space(1) }} accessibilityRole="radiogroup">
               {holdings.data.tokens.map((t) => (
-                <HoldingOption key={t.account.toBase58()} t={t} selected={pick?.account.equals(t.account) ?? false} onPress={() => setPick(t)} />
+                <HoldingOption
+                  key={t.account.toBase58()}
+                  t={t}
+                  selected={pick?.account.equals(t.account) ?? false}
+                  onPress={() => setPick(t)}
+                />
               ))}
             </View>
           )}
@@ -174,7 +203,11 @@ export default function NewGuard() {
             placeholder={watch ? `${watchSym} (default)` : 'Symbol, name or address'}
             value={watchQuery}
             onChangeText={setWatchQuery}
-            help={pick && !heldCg.data ? 'This devnet token has no market, so a mainnet token stands in as the signal.' : 'The guard reads this token’s CoinGecko data.'}
+            help={
+              pick && !heldCg.data
+                ? 'This devnet token has no market, so a mainnet token stands in as the signal.'
+                : 'The guard reads this token’s CoinGecko data.'
+            }
           />
           {lookup.isFetching && !watch ? (
             <T v="data" c={color.muted}>
@@ -183,10 +216,14 @@ export default function NewGuard() {
           ) : watch ? (
             <Card>
               <View style={styles.watchHead}>
-                <T v="bodyStrong">
-                  {watchSym} <T v="small" c={color.muted}>{watch.token.name}</T>
+                <CoinLogo uri={watch.token.imageUrl} symbol={watchSym} size={32} />
+                <T v="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>
+                  {watchSym}{' '}
+                  <T v="small" c={color.muted}>
+                    {watch.token.name}
+                  </T>
                 </T>
-                <T v="data" c={color.muted}>
+                <T v="small" c={color.muted}>
                   {short(watch.address)}
                 </T>
               </View>
@@ -195,7 +232,11 @@ export default function NewGuard() {
                   const lvl = /honeypot|freeze/i.test(w) ? 'danger' : 'caution'
                   return (
                     <View key={w} style={styles.warn}>
-                      <Icon name={lvl === 'danger' ? 'alert-octagon-outline' : 'alert-outline'} size={20} c={risk[lvl].fg} />
+                      <Icon
+                        name={lvl === 'danger' ? 'alert-octagon-outline' : 'alert-outline'}
+                        size={20}
+                        c={risk[lvl].fg}
+                      />
                       <T v="small" style={{ flex: 1 }}>
                         {w}
                       </T>
@@ -247,12 +288,44 @@ export default function NewGuard() {
               <Chip key={w} mono label={windowLabel(w)} selected={windowSecs === w} onPress={() => setWindowSecs(w)} />
             ))}
           </ChipRow>
+          {watch && series.data?.points.length ? (
+            <View style={styles.preview}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  paddingHorizontal: space(2),
+                  paddingTop: space(1.5),
+                }}
+              >
+                <T v="label" c={color.muted}>
+                  {watchSym} · last 24 h
+                </T>
+                <T v="label" c={floor ? color.rescue : color.muted}>
+                  {floor ? `Fall line ${money(floor)}` : 'Not a price trigger'}
+                </T>
+              </View>
+              <RidgeChart
+                points={series.data.points}
+                height={130}
+                floor={floor}
+                floorLabel={floor ? `−${pct}%` : undefined}
+                fmt={(v) => money(v)}
+              />
+            </View>
+          ) : null}
         </Step>
 
         <Step n={4} title="How much moves">
           <ChipRow>
             {SHARES.map((s) => (
-              <Chip key={s} mono label={s === 100 ? 'All' : `${s}%`} selected={share === s} onPress={() => setShare(s)} />
+              <Chip
+                key={s}
+                mono
+                label={s === 100 ? 'All' : `${s}%`}
+                selected={share === s}
+                onPress={() => setShare(s)}
+              />
             ))}
           </ChipRow>
           {pick ? (
@@ -270,7 +343,13 @@ export default function NewGuard() {
             onChangeText={setSafe}
             error={safeError}
             help="Funds can only ever go here. Nobody, including the relays, can change it."
-            right={<IconButton icon="content-paste" label="Paste address" onPress={() => void Clipboard.getStringAsync().then((s) => setSafe(s.trim()))} />}
+            right={
+              <IconButton
+                icon="content-paste"
+                label="Paste address"
+                onPress={() => void Clipboard.getStringAsync().then((s) => setSafe(s.trim()))}
+              />
+            }
           />
         </Step>
       </Screen>
@@ -281,7 +360,14 @@ export default function NewGuard() {
             ? `If ${triggerSentence(kind, pct * 100, windowSecs).replace(/^(\w+)/, (m) => `${watchSym} ${m.toLowerCase()}`)}, ${units.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${heldSym} moves to ${short(safeKey)}. You get ${Math.round(GRACE_MS / 60_000)} min to stop it.`
             : 'Choose a token, a trigger and a safe wallet.'}
         </T>
-        <Button label="Sign with wallet" icon="draw-pen" disabled={!ready} busy={busy} onPress={() => void sign()} />
+        <Button
+          big
+          label="Sign with wallet"
+          icon="draw-pen"
+          disabled={!ready}
+          busy={busy}
+          onPress={() => void sign()}
+        />
       </View>
     </View>
   )
@@ -289,21 +375,36 @@ export default function NewGuard() {
 
 const styles = StyleSheet.create({
   stepHead: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
-  stepNum: { width: 24, height: 24, borderRadius: radius.cell, backgroundColor: color.shell, alignItems: 'center', justifyContent: 'center' },
+  stepNum: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: color.rescue,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space(1.5),
     minHeight: 64,
     paddingHorizontal: space(2),
-    borderRadius: radius.card,
+    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: color.line,
-    backgroundColor: color.row,
+    backgroundColor: color.surface,
     overflow: 'hidden',
   },
-  optionOn: { borderColor: color.shell },
-  watchHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 40 },
+  optionOn: { borderColor: color.rescue },
+  watchHead: { flexDirection: 'row', gap: space(1.5), alignItems: 'center', minHeight: 48 },
+  preview: {
+    backgroundColor: color.surface,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: color.line,
+    marginTop: space(1),
+  },
   warn: { flexDirection: 'row', alignItems: 'center', gap: space(1), minHeight: 32 },
   footer: {
     position: 'absolute',
@@ -313,7 +414,7 @@ const styles = StyleSheet.create({
     gap: space(1.5),
     paddingHorizontal: space(2),
     paddingTop: space(1.5),
-    backgroundColor: color.row,
+    backgroundColor: color.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: color.line,
   },

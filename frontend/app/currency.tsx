@@ -73,7 +73,9 @@ const nameOf = (f: Fiat) => NAMES[f]
 export default function Currency() {
   const { fiat, setFiat } = useSettings()
   const [q, setQ] = useState('')
-  const list = FIATS.filter((f) => !q || f.includes(q.toLowerCase()) || nameOf(f).toLowerCase().includes(q.toLowerCase()))
+  const list = FIATS.filter(
+    (f) => !q || f.includes(q.toLowerCase()) || nameOf(f).toLowerCase().includes(q.toLowerCase()),
+  )
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
       <TopBar title="Currency" back />
@@ -101,7 +103,7 @@ export default function Currency() {
             <T v="body" c={color.muted} style={{ flex: 1 }}>
               {nameOf(item)}
             </T>
-            {item === fiat ? <Icon name="check" c={color.shell} /> : null}
+            {item === fiat ? <Icon name="check" c={color.rescue} /> : null}
           </Pressable>
         )}
       />
