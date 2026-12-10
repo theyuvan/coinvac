@@ -31,3 +31,12 @@ docs/
 # --- local runtime state ---
 keys/
 cli/.state/
+
+# --- design tooling (local) ---
+.impeccable/
+frontend/.impeccable/
+*.log
+
+# short native build staging (Windows path limit)
+/x/
+frontend/modules/*/android/build/
