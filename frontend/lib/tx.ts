@@ -60,7 +60,8 @@ export function useWalletActions() {
 export function humanError(e: unknown): string {
   const raw = String((e as Error)?.message ?? e)
   if (/cancel|declin|reject/i.test(raw)) return 'You declined in the wallet. Nothing was sent.'
-  if (/Network request failed|fetch failed|ECONN/i.test(raw)) return 'No connection to Failsafe. Check your internet and try again.'
+  if (/Network request failed|fetch failed|ECONN/i.test(raw))
+    return 'No connection to Failsafe. Check your internet and try again.'
   if (/insufficient|0x1\b|lamports/i.test(raw)) return 'Not enough devnet SOL for the fee. Use Get test funds.'
   if (/expired/i.test(raw)) return 'The network took too long. Try again.'
   const named = explainError(e)

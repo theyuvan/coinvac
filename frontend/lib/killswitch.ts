@@ -53,7 +53,10 @@ export async function killSwitch(g: GuardAccount, prefer?: Channel): Promise<Sen
   }
   if (!prefer || prefer === 'internet') {
     try {
-      const r = await proxyPost<{ ok?: boolean; signature?: string; error?: string; alreadyInactive?: boolean }>('/cancel', { sms })
+      const r = await proxyPost<{ ok?: boolean; signature?: string; error?: string; alreadyInactive?: boolean }>(
+        '/cancel',
+        { sms },
+      )
       if (r.status === 200 && r.body.ok)
         return {
           ok: true,

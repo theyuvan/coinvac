@@ -27,7 +27,14 @@ export interface RelayState {
 
 let engine: RelayEngine | null = null
 let state: RelayState = {
-  on: false, starting: false, registered: null, guardsWatched: 0, rescues: 0, lastError: null, log: [], armed: {},
+  on: false,
+  starting: false,
+  registered: null,
+  guardsWatched: 0,
+  rescues: 0,
+  lastError: null,
+  log: [],
+  armed: {},
 }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<RelayState>) => {
@@ -54,7 +61,11 @@ function onEvent(e: RelayEvent) {
       set({ armed: { ...state.armed, [e.guard]: { reason: e.reason, rescueAt: e.rescueAt } } })
       log(`Danger on ${e.guard.slice(0, 4)}: ${e.reason}`)
       const mins = Math.max(1, Math.round((e.rescueAt - Date.now()) / 60_000))
-      void notifyNow('Danger detected', `${e.reason}. Funds move to the safe wallet in ${mins} min unless you stop it.`, { guard: e.guard })
+      void notifyNow(
+        'Danger detected',
+        `${e.reason}. Funds move to the safe wallet in ${mins} min unless you stop it.`,
+        { guard: e.guard },
+      )
       break
     }
     case 'stopped': {
@@ -67,7 +78,10 @@ function onEvent(e: RelayEvent) {
       const { [e.guard]: _, ...rest } = state.armed
       set({ armed: rest, rescues: state.rescues + 1 })
       log(`Rescued ${e.guard.slice(0, 4)}`)
-      void notifyNow('Funds moved to safety', 'The guarded tokens are in your safe wallet.', { guard: e.guard, signature: e.signature })
+      void notifyNow('Funds moved to safety', 'The guarded tokens are in your safe wallet.', {
+        guard: e.guard,
+        signature: e.signature,
+      })
       break
     }
     case 'cancelled':
