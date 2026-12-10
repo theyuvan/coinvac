@@ -192,7 +192,7 @@ export function RidgeChart({
       ) : fy !== null && floorLabel ? (
         <View style={[styles.floorTag, { top: Math.min(Math.max(fy - 26, 0), height - 24) }]} pointerEvents="none">
           <T v="label" c={color.rescue} style={{ fontSize: 11 }}>
-            {g?.pinned ? floorLabel.replace(' here', ' below') : floorLabel}
+            {g?.pinned ? floorLabel.replace(' here', ' below this range') : floorLabel}
           </T>
         </View>
       ) : null}
