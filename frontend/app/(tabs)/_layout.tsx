@@ -1,0 +1,70 @@
+import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs'
+import { Tabs } from 'expo-router'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Icon, type IconName } from '@/components/ui/controls'
+import { T } from '@/components/ui/text'
+import { color, space } from '@/components/ui/theme'
+
+
+const TABS: Record<string, { label: string; icon: IconName; active: IconName }> = {
+  index: { label: 'Board', icon: 'view-list-outline', active: 'view-list' },
+  ask: { label: 'Ask', icon: 'magnify', active: 'magnify' },
+  relay: { label: 'Relay', icon: 'radio-tower', active: 'radio-tower' },
+  settings: { label: 'Settings', icon: 'cog-outline', active: 'cog' },
+}
+
+/** Material 3 navigation bar: 80 dp, pill indicator on the active destination. */
+function NavBar({ state, navigateToTab }: BottomTabBarProps) {
+  const insets = useSafeAreaInsets()
+  return (
+    <View style={[styles.bar, { paddingBottom: insets.bottom }]} accessibilityRole="tablist">
+      {state.routes.map((route, i) => {
+        const t = TABS[route.name]
+        if (!t) return null
+        const focused = state.index === i
+        return (
+          <Pressable
+            key={route.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: focused }}
+            accessibilityLabel={t.label}
+            onPress={() => {
+              if (!focused) navigateToTab(route.key)
+            }}
+            style={styles.item}
+          >
+            <View style={[styles.indicator, { backgroundColor: focused ? color.shell : 'transparent' }]}>
+              <Icon name={focused ? t.active : t.icon} c={focused ? color.onShell : color.muted} />
+            </View>
+            <T v="label" c={focused ? color.text : color.muted} style={{ fontSize: 12, lineHeight: 16 }}>
+              {t.label}
+            </T>
+          </Pressable>
+        )
+      })}
+    </View>
+  )
+}
+
+export default function TabsLayout() {
+  return (
+    <Tabs tabBar={(p) => <NavBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.ground } }}>
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="ask" />
+      <Tabs.Screen name="relay" />
+      <Tabs.Screen name="settings" />
+    </Tabs>
+  )
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    backgroundColor: color.row,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.line,
+  },
+  item: { flex: 1, height: 80, alignItems: 'center', justifyContent: 'center', gap: space(0.5) },
+  indicator: { width: 64, height: 32, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+})
