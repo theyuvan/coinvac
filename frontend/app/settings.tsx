@@ -41,7 +41,7 @@ export default function Settings() {
 
   return (
     <View style={{ flex: 1 }}>
-      <TopBar title="Settings" />
+      <TopBar title="Settings" back />
       <Screen>
         <Section title="Wallet">
           <Card>

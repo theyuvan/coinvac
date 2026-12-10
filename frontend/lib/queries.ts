@@ -187,3 +187,97 @@ export function usePriceSeries(pool: string | null | undefined, range: ChartRang
     },
   })
 }
+
+export const SOL_MINT = 'So11111111111111111111111111111111111111112'
+export const SOL_LOGO = 'https://coin-images.coingecko.com/coins/images/4128/large/solana.png'
+
+export interface PortfolioLine {
+  key: string
+  mint: string
+  symbol: string
+  logo: string | null
+  amount: number
+  usd: number | null
+  change24h: number | null
+  guarded: boolean
+}
+
+/**
+ * The wallet as a portfolio: SOL and every token, valued with CoinGecko prices.
+ * Devnet test tokens have no market price; they are listed but left out of the total.
+ */
+export function usePortfolio(owner: PublicKey | null, guardedMints: Set<string>) {
+  const holdings = useHoldings(owner)
+  const mints = [SOL_MINT, ...new Set((holdings.data?.tokens ?? []).map((t) => t.mint.toBase58()))].sort()
+  const market = useQuery({
+    queryKey: ['portfolio-market', mints.join(',')],
+    enabled: !!holdings.data,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const prices = await cg.prices(mints).catch(() => ({}) as Awaited<ReturnType<typeof cg.prices>>)
+      const meta = await Promise.all(
+        mints.map((m) =>
+          cg
+            .token(m)
+            .then((t) => [m, { symbol: t.symbol, logo: t.imageUrl }] as const)
+            .catch(() => [m, null] as const),
+        ),
+      )
+      return { prices, meta: new Map(meta), at: Date.now() }
+    },
+  })
+
+  const lines: PortfolioLine[] = []
+  if (holdings.data) {
+    const p = market.data?.prices[SOL_MINT]
+    lines.push({
+      key: 'sol',
+      mint: SOL_MINT,
+      symbol: 'SOL',
+      logo: SOL_LOGO,
+      amount: holdings.data.sol,
+      usd: p?.usd != null ? p.usd * holdings.data.sol : null,
+      change24h: p?.change24h ?? null,
+      guarded: false,
+    })
+    for (const t of holdings.data.tokens) {
+      const m = t.mint.toBase58()
+      const price = market.data?.prices[m]
+      const meta = market.data?.meta.get(m)
+      lines.push({
+        key: t.account.toBase58(),
+        mint: m,
+        symbol: meta?.symbol?.toUpperCase() ?? `${m.slice(0, 4)}…`,
+        logo: meta?.logo ?? null,
+        amount: t.ui,
+        usd: price?.usd != null ? price.usd * t.ui : null,
+        change24h: price?.change24h ?? null,
+        guarded: guardedMints.has(m),
+      })
+    }
+  }
+  const priced = lines.filter((l) => l.usd !== null)
+  const total = priced.reduce((s, l) => s + (l.usd ?? 0), 0)
+  const guardedUsd = priced.filter((l) => l.guarded).reduce((s, l) => s + (l.usd ?? 0), 0)
+  // 24h change of the whole wallet, weighted by today's value.
+  const before = priced.reduce((s, l) => s + (l.usd ?? 0) / (1 + (l.change24h ?? 0) / 100), 0)
+  return {
+    holdings,
+    market,
+    lines: lines.sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1)),
+    total: holdings.data && market.data ? total : null,
+    change24h: before > 0 ? (total / before - 1) * 100 : null,
+    guardedUsd,
+    unpriced: lines.length - priced.length,
+  }
+}
+
+/** Latest transactions that touched the wallet (any program), newest first. */
+export function useActivity(owner: PublicKey | null, limit = 8) {
+  return useQuery({
+    queryKey: ['activity', owner?.toBase58(), limit],
+    enabled: !!owner,
+    refetchInterval: 30_000,
+    queryFn: () => connection.getSignaturesForAddress(owner!, { limit }),
+  })
+}

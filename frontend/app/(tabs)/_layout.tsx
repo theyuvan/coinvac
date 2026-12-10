@@ -10,7 +10,7 @@ const TABS: Record<string, { label: string; icon: IconName; active: IconName }> 
   index: { label: 'Board', icon: 'shield-outline', active: 'shield-half-full' },
   ask: { label: 'Ask', icon: 'chart-areaspline-variant', active: 'chart-areaspline' },
   relay: { label: 'Relay', icon: 'access-point', active: 'access-point-network' },
-  settings: { label: 'Settings', icon: 'cog-outline', active: 'cog' },
+  profile: { label: 'Profile', icon: 'account-circle-outline', active: 'account-circle' },
 }
 
 /** Material 3 navigation bar: 80 dp, pill indicator on the active destination. */
@@ -55,7 +55,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="ask" />
       <Tabs.Screen name="relay" />
-      <Tabs.Screen name="settings" />
+      <Tabs.Screen name="profile" />
     </Tabs>
   )
 }

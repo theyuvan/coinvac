@@ -181,7 +181,7 @@ export default function NewGuard() {
               icon="wallet-outline"
               title="No tokens in this wallet"
               body="Get test funds in Settings for 10 demo USDC, then come back."
-              action={{ label: 'Open Settings', onPress: () => router.push('/(tabs)/settings') }}
+              action={{ label: 'Open Settings', onPress: () => router.push('/settings') }}
             />
           ) : (
             <View style={{ gap: space(1) }} accessibilityRole="radiogroup">

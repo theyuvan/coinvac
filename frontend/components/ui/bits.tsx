@@ -267,3 +267,72 @@ export function Beacon({ active, c, size = 88 }: { active: boolean; c: string; s
     </View>
   )
 }
+
+// ------------------------------------------------------------------ identicon
+
+const ID_TONES = [color.ice, color.safe, color.caution, '#C59BFF']
+
+/** A wallet's face: a mirrored 5x5 pattern drawn from its address, the same on every device. */
+export function Identicon({ address, size = 56 }: { address: string; size?: number }) {
+  const codes = [...address].map((ch) => ch.charCodeAt(0))
+  const tone = ID_TONES[codes.reduce((a, n) => a + n, 0) % ID_TONES.length]
+  const cell = size / 7
+  const cells: { x: number; y: number }[] = []
+  for (let y = 0; y < 5; y++)
+    for (let x = 0; x < 3; x++) {
+      if ((codes[(y * 3 + x) % codes.length] + y) % 2 === 0) continue
+      cells.push({ x, y })
+      if (x < 2) cells.push({ x: 4 - x, y })
+    }
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: color.surfaceTop,
+        borderWidth: 2,
+        borderColor: tone + '88',
+        overflow: 'hidden',
+      }}
+    >
+      {cells.map((c) => (
+        <View
+          key={`${c.x}-${c.y}`}
+          style={{
+            position: 'absolute',
+            left: cell + c.x * cell,
+            top: cell + c.y * cell,
+            width: cell,
+            height: cell,
+            backgroundColor: tone,
+            borderRadius: 2,
+          }}
+        />
+      ))}
+    </View>
+  )
+}
+
+// ------------------------------------------------------------------ allocation
+
+export const ALLOC_TONES = [color.ice, color.safe, color.caution, '#C59BFF', color.contour]
+
+/** Stacked bar: each holding's share of the wallet's value. */
+export function AllocationBar({ parts, height = 12 }: { parts: { key: string; share: number }[]; height?: number }) {
+  return (
+    <View
+      style={{ flexDirection: 'row', height, borderRadius: height / 2, overflow: 'hidden', gap: 2 }}
+      accessibilityElementsHidden
+    >
+      {parts.map((p, i) => (
+        <View
+          key={p.key}
+          style={{ flex: Math.max(p.share, 0.015), backgroundColor: ALLOC_TONES[Math.min(i, ALLOC_TONES.length - 1)] }}
+        />
+      ))}
+    </View>
+  )
+}
