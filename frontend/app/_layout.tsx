@@ -1,5 +1,5 @@
-import { Overpass_400Regular, Overpass_600SemiBold, Overpass_700Bold, Overpass_800ExtraBold } from '@expo-google-fonts/overpass'
-import { OverpassMono_400Regular, OverpassMono_700Bold } from '@expo-google-fonts/overpass-mono'
+import { Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold, Barlow_700Bold } from '@expo-google-fonts/barlow'
+import { BarlowCondensed_600SemiBold, BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed'
 import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
@@ -17,12 +17,12 @@ void SystemUI.setBackgroundColorAsync(color.ground)
 function Root() {
   const { ready } = useSettings()
   const [fonts] = useFonts({
-    Overpass_400Regular,
-    Overpass_600SemiBold,
-    Overpass_700Bold,
-    Overpass_800ExtraBold,
-    OverpassMono_400Regular,
-    OverpassMono_700Bold,
+    Barlow_400Regular,
+    Barlow_500Medium,
+    Barlow_600SemiBold,
+    Barlow_700Bold,
+    BarlowCondensed_600SemiBold,
+    BarlowCondensed_700Bold,
   })
   useEffect(() => {
     if (fonts && ready) void SplashScreen.hideAsync()
@@ -33,13 +33,19 @@ function Root() {
   if (!fonts || !ready) return null
   return (
     <>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ground }, animation: 'slide_from_right' }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: color.ground },
+          animation: 'slide_from_right',
+        }}
+      >
         <Stack.Screen name="index" options={{ animation: 'none' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="currency" options={{ presentation: 'modal' }} />
       </Stack>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
     </>
   )
 }
