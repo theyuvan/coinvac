@@ -163,3 +163,27 @@ export function useRelays() {
 export async function cachedRelayNumbers(): Promise<string[]> {
   return JSON.parse((await prefs.get('relayNumbers')) ?? '[]')
 }
+
+export type ChartRange = '1H' | '1D' | '7D' | '30D'
+const RANGES: Record<ChartRange, { tf: 'minute' | 'hour' | 'day'; agg: number; limit: number; refresh: number }> = {
+  '1H': { tf: 'minute', agg: 1, limit: 60, refresh: 30_000 },
+  '1D': { tf: 'minute', agg: 15, limit: 96, refresh: 60_000 },
+  '7D': { tf: 'hour', agg: 4, limit: 42, refresh: 5 * 60_000 },
+  '30D': { tf: 'day', agg: 1, limit: 30, refresh: 15 * 60_000 },
+}
+
+/** Closing prices (USD, oldest first) of a token's top pool, from CoinGecko OHLCV. */
+export function usePriceSeries(pool: string | null | undefined, range: ChartRange = '1D') {
+  const r = RANGES[range]
+  return useQuery({
+    queryKey: ['series', pool, range],
+    enabled: !!pool,
+    staleTime: r.refresh,
+    refetchInterval: r.refresh,
+    queryFn: async () => {
+      const rows = await cg.ohlcv(pool!, r.tf, r.agg, r.limit)
+      const pts = rows.map((o) => ({ t: o[0] * 1000, v: o[4] })).sort((a, b) => a.t - b.t)
+      return { points: pts, fetchedAt: Date.now() }
+    },
+  })
+}

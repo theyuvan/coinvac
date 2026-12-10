@@ -16,6 +16,7 @@ export interface TokenData {
   volume24hUsd: number | null;
   topPool: string | null;
   lastTradeAt: string | null;
+  imageUrl: string | null;
 }
 
 export interface TokenInfo {
@@ -98,6 +99,7 @@ export class CoinGecko {
       volume24hUsd: num(a.volume_usd?.h24),
       topPool: pools[0]?.attributes?.address ?? (firstRel ? firstRel.replace(/^solana_/, "") : null),
       lastTradeAt: a.last_trade_timestamp ?? null,
+      imageUrl: a.image_url && a.image_url !== "missing.png" ? a.image_url : null,
     };
   }
 
