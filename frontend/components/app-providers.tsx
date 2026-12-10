@@ -6,7 +6,8 @@ import { CHAIN, RPC_URL } from '@/lib/config'
 import { SettingsProvider } from '@/lib/settings'
 import { SnackbarProvider } from './ui/chrome'
 
-const identity = { name: 'Failsafe' }
+// Phantom refuses to authorize an app identity without a uri (MWA error -1).
+const identity = { name: 'Failsafe', uri: 'https://github.com/theyuvan/coingecko', icon: 'favicon.ico' }
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
 
 export function AppProviders({ children }: PropsWithChildren) {
