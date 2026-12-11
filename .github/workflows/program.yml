@@ -19,19 +19,15 @@ jobs:
         with:
           node-version: 20
       # Anchor 0.30.1's pinned `time` crate does not compile on Rust 1.80+, so the CLI
-      # is built with 1.79; stable is only used to resolve the lockfile.
+      # is built with 1.79. Cargo.lock pins dependencies that build on platform-tools rustc 1.79.
       - name: Install Rust
-        run: rustup toolchain install stable 1.79.0 --profile minimal
+        run: rustup toolchain install 1.79.0 --profile minimal
       - name: Install Solana CLI
         run: |
           sh -c "$(curl -sSfL https://release.anza.xyz/v2.1.21/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
       - name: Install Anchor CLI
         run: cargo +1.79.0 install --git https://github.com/coral-xyz/anchor --tag v0.30.1 anchor-cli --locked
-      # No committed Cargo.lock: pick dependency versions that build on the
-      # platform-tools rustc (rust-version in programs/failsafe/Cargo.toml).
-      - name: Resolve dependencies for platform-tools rustc
-        run: CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo +stable generate-lockfile
       - name: Wallet
         run: solana-keygen new --no-bip39-passphrase -o ~/.config/solana/id.json
       - run: npm install --no-audit --no-fund
