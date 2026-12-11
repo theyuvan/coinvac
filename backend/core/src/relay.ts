@@ -301,8 +301,17 @@ export class RelayEngine {
           return sign(`Failsafe relay: alerts for guard ${id.slice(0, 6)} will come to this number.`);
         }
         if (cmd.op === "S") {
+          // Answer with what is true onchain: another relay may have rescued already.
+          if (guard.status === GuardStatus.Rescued)
+            return sign(`Failsafe: too late, guard ${id.slice(0, 6)} was already rescued to your safe wallet.`);
+          if (guard.status !== GuardStatus.Active) return sign(`Failsafe: guard ${id.slice(0, 6)} is already off.`);
+          const wasPending = !!(await this.store.get(k.pending(id)));
           await this.stopPending(id);
-          return sign(`Failsafe: rescue stopped for guard ${id.slice(0, 6)}. Guard stays on.`);
+          return sign(
+            wasPending
+              ? `Failsafe: rescue stopped for guard ${id.slice(0, 6)} on this relay. Guard stays on.`
+              : `Failsafe: no rescue pending on this relay for guard ${id.slice(0, 6)}. Guard stays on.`
+          );
         }
         // Cancel: submit onchain; the program re-verifies the same signature.
         if (guard.status !== GuardStatus.Active) return sign("Failsafe: guard already inactive.");
