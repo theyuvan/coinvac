@@ -142,7 +142,8 @@ const cmds: Record<string, (args: string[]) => Promise<void>> = {
   /**
    * Deploy a built program (.so) through the upgradeable loader with plain RPC calls.
    * Windows Solana CLIs cannot parse sBPFv3 ELFs, which devnet now requires (SIMD-0500);
-   * the cluster still verifies the program when it is deployed.
+   * the cluster still verifies the program when it is deployed. If the program already
+   * exists it is upgraded in place (admin must be the upgrade authority).
    *   npm run admin -- deploy <failsafe.so> [program-keypair.json]
    */
   async deploy(args) {
@@ -151,7 +152,16 @@ const cmds: Record<string, (args: string[]) => Promise<void>> = {
       Uint8Array.from(JSON.parse(readFileSync(args[1] ?? resolve(ROOT, "backend/program/target/deploy/failsafe-keypair.json"), "utf8")))
     );
     const admin = keypair("admin", false);
-    if (await conn.getAccountInfo(programKp.publicKey)) throw new Error(`${programKp.publicKey.toBase58()} is already deployed`);
+    const [programData] = PublicKey.findProgramAddressSync([programKp.publicKey.toBuffer()], BPF_LOADER_UPGRADEABLE);
+    const upgrade = !!(await conn.getAccountInfo(programKp.publicKey));
+    if (upgrade) {
+      const pd = (await conn.getAccountInfo(programData))!;
+      // ProgramData: u32 tag, u64 slot, u8 option + 32-byte authority, then the ELF.
+      if (!pd.data[12] || !new PublicKey(pd.data.subarray(13, 45)).equals(admin.publicKey))
+        throw new Error("admin is not the upgrade authority of this program");
+      if (elf.length > pd.data.length - 45) throw new Error(`new program (${elf.length} bytes) exceeds the deployed max (${pd.data.length - 45})`);
+      console.log(`upgrading ${programKp.publicKey.toBase58()}`);
+    }
     const fee = ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 10_000 });
     const u32 = (n: number) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
     const u64 = (n: number) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b; };
@@ -234,8 +244,29 @@ const cmds: Record<string, (args: string[]) => Promise<void>> = {
     if (pending.length) throw new Error(`${pending.length} chunks still missing; resume with DEPLOY_BUFFER=${bufferKey.toBase58()}`);
     console.log("buffer verified");
 
+    if (upgrade) {
+      const sig = await send(admin, [
+        fee,
+        ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }),
+        new TransactionInstruction({
+          programId: BPF_LOADER_UPGRADEABLE,
+          keys: [
+            { pubkey: programData, isSigner: false, isWritable: true },
+            { pubkey: programKp.publicKey, isSigner: false, isWritable: true },
+            { pubkey: bufferKey, isSigner: false, isWritable: true },
+            { pubkey: admin.publicKey, isSigner: false, isWritable: true }, // spill: buffer rent back
+            { pubkey: SYSVAR_RENT_PUBKEY, isSigner: false, isWritable: false },
+            { pubkey: SYSVAR_CLOCK_PUBKEY, isSigner: false, isWritable: false },
+            { pubkey: admin.publicKey, isSigner: true, isWritable: false },
+          ],
+          data: u32(3), // Upgrade
+        }),
+      ]);
+      console.log(`program ${programKp.publicKey.toBase58()} upgraded (${sig})`);
+      return;
+    }
+
     // 3) Create the program account and deploy (room to grow 2x for later upgrades).
-    const [programData] = PublicKey.findProgramAddressSync([programKp.publicKey.toBuffer()], BPF_LOADER_UPGRADEABLE);
     const sig = await send(admin, [
       fee,
       ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }),
