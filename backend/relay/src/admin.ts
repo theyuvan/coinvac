@@ -13,7 +13,19 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import bs58 from "bs58";
-import { LAMPORTS_PER_SOL, PublicKey, Transaction, type Keypair, type TransactionInstruction } from "@solana/web3.js";
+import {
+  ComputeBudgetProgram,
+  Keypair,
+  LAMPORTS_PER_SOL,
+  PublicKey,
+  SYSVAR_CLOCK_PUBKEY,
+  SYSVAR_RENT_PUBKEY,
+  SystemProgram,
+  Transaction,
+  TransactionInstruction,
+} from "@solana/web3.js";
+
+const BPF_LOADER_UPGRADEABLE = new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111");
 import { createMint, getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
 import {
   GuardStatus,
@@ -125,6 +137,131 @@ const cmds: Record<string, (args: string[]) => Promise<void>> = {
     if (!g) throw new Error("guard not found");
     const phone = phoneKeyFromSecret(keypair("demo-phone", false).secretKey.subarray(0, 32));
     console.log(encodePhoneCommand("C", guard, g.nonce, phone));
+  },
+
+  /**
+   * Deploy a built program (.so) through the upgradeable loader with plain RPC calls.
+   * Windows Solana CLIs cannot parse sBPFv3 ELFs, which devnet now requires (SIMD-0500);
+   * the cluster still verifies the program when it is deployed.
+   *   npm run admin -- deploy <failsafe.so> [program-keypair.json]
+   */
+  async deploy(args) {
+    const elf = readFileSync(args[0]);
+    const programKp = Keypair.fromSecretKey(
+      Uint8Array.from(JSON.parse(readFileSync(args[1] ?? resolve(ROOT, "backend/program/target/deploy/failsafe-keypair.json"), "utf8")))
+    );
+    const admin = keypair("admin", false);
+    if (await conn.getAccountInfo(programKp.publicKey)) throw new Error(`${programKp.publicKey.toBase58()} is already deployed`);
+    const fee = ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 10_000 });
+    const u32 = (n: number) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
+    const u64 = (n: number) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b; };
+
+    // 1) Buffer account holding the ELF, authority = admin. DEPLOY_BUFFER resumes an earlier upload.
+    const bufLen = 37 + elf.length; // UpgradeableLoaderState::Buffer metadata + bytes
+    let bufferKey: PublicKey;
+    if (process.env.DEPLOY_BUFFER) {
+      bufferKey = new PublicKey(process.env.DEPLOY_BUFFER);
+      const info = await conn.getAccountInfo(bufferKey);
+      if (!info || info.data.length !== bufLen) throw new Error("DEPLOY_BUFFER does not match this file");
+    } else {
+      const buffer = Keypair.generate();
+      bufferKey = buffer.publicKey;
+      await send(admin, [
+        fee,
+        SystemProgram.createAccount({
+          fromPubkey: admin.publicKey,
+          newAccountPubkey: buffer.publicKey,
+          lamports: await conn.getMinimumBalanceForRentExemption(bufLen),
+          space: bufLen,
+          programId: BPF_LOADER_UPGRADEABLE,
+        }),
+        new TransactionInstruction({
+          programId: BPF_LOADER_UPGRADEABLE,
+          keys: [
+            { pubkey: buffer.publicKey, isSigner: false, isWritable: true },
+            { pubkey: admin.publicKey, isSigner: false, isWritable: false },
+          ],
+          data: u32(0), // InitializeBuffer
+        }),
+      ], [buffer]);
+    }
+    console.log(`buffer ${bufferKey.toBase58()} (${elf.length} bytes)`);
+
+    // 2) Write the ELF in chunks. Public devnet RPC rate-limits sends, so go one at a time,
+    // back off on errors, then re-read the buffer and resend only what is still missing.
+    const CHUNK = 900;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const missing = async () => {
+      const data = (await conn.getAccountInfo(bufferKey))!.data.subarray(37);
+      const out: number[] = [];
+      for (let off = 0; off < elf.length; off += CHUNK)
+        if (!Buffer.from(data.subarray(off, off + CHUNK)).equals(elf.subarray(off, off + CHUNK))) out.push(off);
+      return out;
+    };
+    let pending = await missing();
+    for (let round = 0; pending.length && round < 10; round++) {
+      let { blockhash } = await conn.getLatestBlockhash();
+      for (let i = 0; i < pending.length; i++) {
+        if (i % 100 === 99) blockhash = (await conn.getLatestBlockhash()).blockhash;
+        const off = pending[i];
+        const bytes = elf.subarray(off, off + CHUNK);
+        const tx = new Transaction().add(fee, new TransactionInstruction({
+          programId: BPF_LOADER_UPGRADEABLE,
+          keys: [
+            { pubkey: bufferKey, isSigner: false, isWritable: true },
+            { pubkey: admin.publicKey, isSigner: true, isWritable: false },
+          ],
+          data: Buffer.concat([u32(1), u32(off), u64(bytes.length), bytes]), // Write
+        }));
+        tx.recentBlockhash = blockhash;
+        tx.feePayer = admin.publicKey;
+        tx.sign(admin);
+        for (let attempt = 0; attempt < 5; attempt++) {
+          try {
+            await conn.sendRawTransaction(tx.serialize(), { skipPreflight: true, maxRetries: 3 });
+            break;
+          } catch {
+            await sleep(1000 * 2 ** attempt);
+          }
+        }
+        await sleep(250);
+      }
+      await sleep(10_000);
+      const before = pending.length;
+      pending = await missing();
+      console.log(`write round ${round + 1}: ${before - pending.length}/${before} landed, ${pending.length} left`);
+    }
+    if (pending.length) throw new Error(`${pending.length} chunks still missing; resume with DEPLOY_BUFFER=${bufferKey.toBase58()}`);
+    console.log("buffer verified");
+
+    // 3) Create the program account and deploy (room to grow 2x for later upgrades).
+    const [programData] = PublicKey.findProgramAddressSync([programKp.publicKey.toBuffer()], BPF_LOADER_UPGRADEABLE);
+    const sig = await send(admin, [
+      fee,
+      ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }),
+      SystemProgram.createAccount({
+        fromPubkey: admin.publicKey,
+        newAccountPubkey: programKp.publicKey,
+        lamports: await conn.getMinimumBalanceForRentExemption(36),
+        space: 36,
+        programId: BPF_LOADER_UPGRADEABLE,
+      }),
+      new TransactionInstruction({
+        programId: BPF_LOADER_UPGRADEABLE,
+        keys: [
+          { pubkey: admin.publicKey, isSigner: true, isWritable: true },
+          { pubkey: programData, isSigner: false, isWritable: true },
+          { pubkey: programKp.publicKey, isSigner: false, isWritable: true },
+          { pubkey: bufferKey, isSigner: false, isWritable: true },
+          { pubkey: SYSVAR_RENT_PUBKEY, isSigner: false, isWritable: false },
+          { pubkey: SYSVAR_CLOCK_PUBKEY, isSigner: false, isWritable: false },
+          { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+          { pubkey: admin.publicKey, isSigner: true, isWritable: false },
+        ],
+        data: Buffer.concat([u32(2), u64(elf.length * 2)]), // DeployWithMaxDataLen
+      }),
+    ], [programKp]);
+    console.log(`program ${programKp.publicKey.toBase58()} deployed (${sig})`);
   },
 
   async status() {
