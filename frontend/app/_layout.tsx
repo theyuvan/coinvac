@@ -9,6 +9,7 @@ import { useEffect } from 'react'
 import { AppProviders } from '@/components/app-providers'
 import { color } from '@/components/ui/theme'
 import { setupNotifications } from '@/lib/notify'
+import { engineForHeadless } from '@/lib/relay'
 import { useSettings } from '@/lib/settings'
 
 void SplashScreen.preventAutoHideAsync()
@@ -29,6 +30,8 @@ function Root() {
   }, [fonts, ready])
   useEffect(() => {
     void setupNotifications(false)
+    // Turn the relay back on if it was on before the app closed.
+    void engineForHeadless()
   }, [])
   if (!fonts || !ready) return null
   return (
