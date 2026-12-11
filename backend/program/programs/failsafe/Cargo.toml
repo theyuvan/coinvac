@@ -3,6 +3,8 @@ name = "failsafe"
 version = "0.1.0"
 description = "Failsafe: relay-triggered rescues that can only pay your own safe wallet"
 edition = "2021"
+# Solana platform-tools (Agave 2.1) ship rustc 1.79; CI resolves dependencies for it.
+rust-version = "1.79"
 
 [lib]
 crate-type = ["cdylib", "lib"]
