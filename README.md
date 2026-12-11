@@ -127,6 +127,8 @@ There are two ways to stop a guard, and neither asks for wallet approval. Both a
 3. The relay's headless SMS task wakes the app, checks the signature, and stops the rescue or cancels the guard. It replies by SMS to confirm, and the reply is signed by the relay key.
 4. If SMS was allowed when the guard was created, relays also text the owner when the guard arms.
 
+**RCS breaks SMS commands.** Messaging apps such as Google Messages send chats over RCS (internet) when they can, and Android never hands RCS messages to apps. Owners must reply to relays as plain SMS, so turn RCS chats off for relay numbers (Google Messages: Messages settings → RCS chats).
+
 **Test it with one phone:** save your own number as the relay SMS number and allow SMS permission. STOP and the kill switch then text your own number, and the phone's relay receives and acts on them. Normal SMS charges apply. A real setup has relays on other phones. Relays without a SIM, such as the Node relay on a PC, can only take commands over the internet.
 
 ### Known gap: STOP over the internet

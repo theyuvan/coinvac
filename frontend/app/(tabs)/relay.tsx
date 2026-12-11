@@ -173,7 +173,7 @@ export default function Relay() {
               }
               help={
                 published.data
-                  ? `Published: ${published.data}. Owners can send kill switch, STOP and Ask to it by SMS.`
+                  ? `Published: ${published.data}. Owners can send kill switch, STOP and Ask to it by SMS. Replies must go as plain SMS, not RCS chat.`
                   : published.data === ''
                     ? 'No number published yet. Owners can reach this relay over the internet only.'
                     : 'Published with the relay so owners can send kill switch, STOP and Ask by SMS.'
