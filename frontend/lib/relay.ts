@@ -4,7 +4,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { LAMPORTS_PER_SOL, Transaction } from '@solana/web3.js'
-import { confirmByPolling, fetchRelay, registerRelayIx, type RelayEngine, type RelayEvent } from '@failsafe/core'
+import { confirmByPolling, fetchRelay, registerRelayIx, updateRelayIx, type RelayEngine, type RelayEvent } from '@failsafe/core'
 import { startAndroidRelay, stopAndroidRelay } from '@/modules/failsafe-sms'
 import { GRACE_MS, PROGRAM, PROXY_URL } from './config'
 import { connection } from './services'
@@ -113,6 +113,42 @@ async function ensureRegistered(): Promise<void> {
   await confirmByPolling(connection, sig, lastValidBlockHeight)
   set({ registered: true })
   log('This phone is now a registered relay')
+}
+
+/** Strips spaces and dashes; empty, or + then 7 to 15 digits. */
+export function normalizeSmsNumber(raw: string): string | null {
+  const n = raw.replace(/[\s()-]/g, '')
+  if (!n) return ''
+  return /^\+?\d{7,15}$/.test(n) ? n : null
+}
+
+/** The SMS number this phone's relay has published onchain, or null when not registered. */
+export async function publishedSmsNumber(): Promise<string | null> {
+  const r = await fetchRelay(connection, (await getRelayKey()).publicKey, PROGRAM)
+  return r ? r.smsNumber : null
+}
+
+/**
+ * Saves this phone's SMS number and, if the relay is registered, publishes it onchain
+ * (signed by the relay key). Before registration it is published when Relay mode turns on.
+ */
+export async function saveSmsNumber(raw: string): Promise<{ number: string; published: boolean }> {
+  const number = normalizeSmsNumber(raw)
+  if (number === null) throw new Error('Enter the number with country code, like +91 98765 43210.')
+  await prefs.set('relaySmsNumber', number)
+  const key = await getRelayKey()
+  const relay = await fetchRelay(connection, key.publicKey, PROGRAM)
+  if (!relay) return { number, published: false }
+  if (relay.smsNumber === number) return { number, published: true }
+  const tx = new Transaction().add(updateRelayIx(key.publicKey, number, PROGRAM))
+  const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash()
+  tx.recentBlockhash = blockhash
+  tx.feePayer = key.publicKey
+  tx.sign(key)
+  const sig = await connection.sendRawTransaction(tx.serialize())
+  await confirmByPolling(connection, sig, lastValidBlockHeight)
+  log(number ? `Published SMS number ${number}` : 'Removed the SMS number')
+  return { number, published: true }
 }
 
 export async function startRelay(opts: { graceMs?: number } = {}): Promise<void> {

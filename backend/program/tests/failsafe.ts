@@ -151,6 +151,27 @@ describe("failsafe", () => {
     assert.equal(r.smsNumber, "+15550100");
   });
 
+  it("lets a relay change its SMS number", async () => {
+    await program.methods
+      .updateRelay("+15550199")
+      .accountsPartial({ relay: relayPda(relayKey.publicKey), authority: relayKey.publicKey })
+      .signers([relayKey])
+      .rpc();
+    const r = await program.account.relay.fetch(relayPda(relayKey.publicKey));
+    assert.equal(r.smsNumber, "+15550199");
+  });
+
+  it("refuses an SMS number change from another key", async () => {
+    await expectError(
+      program.methods
+        .updateRelay("+15550000")
+        .accountsPartial({ relay: relayPda(relayKey.publicKey), authority: strangerKey.publicKey })
+        .signers([strangerKey])
+        .rpc(),
+      "ConstraintSeeds"
+    );
+  });
+
   it("creates a guard and approves the guard PDA as delegate", async () => {
     await createGuard();
     const g = await program.account.guard.fetch(guardPda(ownerAta));

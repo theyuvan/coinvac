@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Notice, Screen, TopBar, useSnack } from '@/components/ui/chrome'
@@ -11,7 +11,7 @@ import { FailsafeSms, requestNotificationPermission, requestSmsPermissions } fro
 import { getRelayKey } from '@/lib/keys'
 import { short } from '@/lib/guards'
 import { smsAvailable } from '@/lib/killswitch'
-import { startRelay, stopRelay, useRelayState } from '@/lib/relay'
+import { normalizeSmsNumber, publishedSmsNumber, saveSmsNumber, startRelay, stopRelay, useRelayState } from '@/lib/relay'
 import { prefs } from '@/lib/storage'
 import { humanError } from '@/lib/tx'
 
@@ -24,6 +24,9 @@ export default function Relay() {
     staleTime: Infinity,
   })
   const [number, setNumber] = useState('')
+  const [saving, setSaving] = useState(false)
+  const qc = useQueryClient()
+  const published = useQuery({ queryKey: ['relaySmsPublished'], queryFn: publishedSmsNumber })
   const readPerm = () => ({
     sms: !!FailsafeSms?.hasPermissions(),
     battery: !!FailsafeSms?.isIgnoringBatteryOptimizations(),
@@ -34,6 +37,27 @@ export default function Relay() {
   useEffect(() => {
     void prefs.get('relaySmsNumber').then((n) => setNumber(n ?? ''))
   }, [])
+
+  async function saveNumber() {
+    setSaving(true)
+    try {
+      const r = await saveSmsNumber(number)
+      setNumber(r.number)
+      await qc.invalidateQueries({ queryKey: ['relaySmsPublished'] })
+      await qc.invalidateQueries({ queryKey: ['relays'] })
+      snack(
+        !r.number
+          ? 'Number removed. Owners reach this relay over the internet only.'
+          : r.published
+            ? 'Number saved and published. Owners can now reach this relay by SMS.'
+            : 'Number saved. It is published when you turn Relay mode on.',
+      )
+    } catch (e) {
+      snack(humanError(e))
+    } finally {
+      setSaving(false)
+    }
+  }
 
   async function toggle(on: boolean) {
     try {
@@ -124,8 +148,20 @@ export default function Relay() {
               keyboardType="phone-pad"
               value={number}
               onChangeText={setNumber}
-              onEndEditing={() => void prefs.set('relaySmsNumber', number.trim())}
-              help="Published with the relay so owners can send kill switch, STOP and Ask by SMS. Set it before turning Relay mode on."
+              help={
+                published.data
+                  ? `Published: ${published.data}. Owners can send kill switch, STOP and Ask to it by SMS.`
+                  : published.data === ''
+                    ? 'No number published yet. Owners can reach this relay over the internet only.'
+                    : 'Published with the relay so owners can send kill switch, STOP and Ask by SMS.'
+              }
+            />
+            <Button
+              label={published.data === null || published.data === undefined ? 'Save number' : 'Save and publish'}
+              icon="content-save-outline"
+              busy={saving}
+              disabled={saving || normalizeSmsNumber(number) === (published.data ?? undefined)}
+              onPress={() => void saveNumber()}
             />
             <Card>
               <ListItem

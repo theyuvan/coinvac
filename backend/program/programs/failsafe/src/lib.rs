@@ -61,6 +61,16 @@ pub mod failsafe {
         Ok(())
     }
 
+    /// Changes the SMS number a relay publishes. Only the relay's own key can sign.
+    /// An empty number means the relay takes commands over the internet only.
+    pub fn update_relay(ctx: Context<UpdateRelay>, sms_number: String) -> Result<()> {
+        require!(sms_number.len() <= MAX_SMS_NUMBER, FailsafeError::SmsNumberTooLong);
+        let relay = &mut ctx.accounts.relay;
+        relay.sms_number = sms_number;
+        emit!(RelayUpdated { relay: relay.key(), authority: relay.authority });
+        Ok(())
+    }
+
     /// Records a guard and, in the same instruction, approves the guard PDA as the
     /// SPL delegate of the protected token account for `amount`.
     pub fn create_guard(ctx: Context<CreateGuard>, args: CreateGuardArgs) -> Result<()> {
@@ -284,6 +294,18 @@ pub struct RegisterRelay<'info> {
     pub system_program: Program<'info, System>,
 }
 
+#[derive(Accounts)]
+pub struct UpdateRelay<'info> {
+    #[account(
+        mut,
+        seeds = [RELAY_SEED, authority.key().as_ref()],
+        bump = relay.bump,
+        has_one = authority @ FailsafeError::NotARelay,
+    )]
+    pub relay: Account<'info, Relay>,
+    pub authority: Signer<'info>,
+}
+
 #[derive(AnchorSerialize, AnchorDeserialize, Clone)]
 pub struct CreateGuardArgs {
     pub safe_wallet: Pubkey,
@@ -474,6 +496,11 @@ impl TriggerKind {
 
 #[event]
 pub struct RelayRegistered {
+    pub relay: Pubkey,
+    pub authority: Pubkey,
+}
+#[event]
+pub struct RelayUpdated {
     pub relay: Pubkey,
     pub authority: Pubkey,
 }

@@ -24,6 +24,7 @@ export const PROGRAM_ID = new PublicKey("4k7JLo3yCZmDFTFZu4pcW7XNZipMeYbCmo1vUQQ
 export const IX = {
   initialize: [175, 175, 109, 31, 13, 152, 155, 237],
   registerRelay: [138, 187, 162, 239, 27, 175, 152, 151],
+  updateRelay: [189, 150, 21, 149, 44, 240, 239, 106],
   createGuard: [251, 254, 17, 198, 219, 218, 154, 99],
   rescue: [42, 111, 16, 88, 147, 101, 209, 62],
   cancelGuard: [148, 33, 185, 153, 73, 82, 44, 151],
@@ -305,6 +306,15 @@ export function registerRelayIx(
       meta(SystemProgram.programId),
     ],
     data: new Writer().bytes(IX.registerRelay).string(smsNumber).build(),
+  });
+}
+
+/** Changes the SMS number a registered relay publishes; signed by the relay key. */
+export function updateRelayIx(authority: PublicKey, smsNumber: string, programId = PROGRAM_ID) {
+  return new TransactionInstruction({
+    programId,
+    keys: [meta(relayPda(authority, programId), true), meta(authority, false, true)],
+    data: new Writer().bytes(IX.updateRelay).string(smsNumber).build(),
   });
 }
 
