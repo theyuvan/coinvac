@@ -47,6 +47,7 @@ function Root() {
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="currency" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="country" options={{ presentation: 'modal' }} />
       </Stack>
       <StatusBar style="light" />
     </>

@@ -230,15 +230,17 @@ export function Field({
   label,
   help,
   error,
+  left,
   right,
   ...rest
-}: TextInputProps & { label: string; help?: string; error?: string | null; right?: ReactNode }) {
+}: TextInputProps & { label: string; help?: string; error?: string | null; left?: ReactNode; right?: ReactNode }) {
   return (
     <View style={{ gap: space(0.75) }}>
       <T v="label" c={color.muted}>
         {label}
       </T>
       <View style={[styles.field, error ? { borderColor: color.error } : null]}>
+        {left}
         <TextInput
           placeholderTextColor={color.faint}
           selectionColor={color.rescue}

@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { Notice, Screen, TopBar, useSnack } from '@/components/ui/chrome'
-import { Button, Card, DataRow, Field, ListItem, M3Switch, Section } from '@/components/ui/controls'
+import { Button, Card, DataRow, Field, Icon, ListItem, M3Switch, Section } from '@/components/ui/controls'
 import { Contours } from '@/components/ui/art'
 import { Beacon } from '@/components/ui/bits'
 import { T } from '@/components/ui/text'
@@ -11,7 +12,8 @@ import { FailsafeSms, requestNotificationPermission, requestSmsPermissions } fro
 import { getRelayKey } from '@/lib/keys'
 import { short } from '@/lib/guards'
 import { smsAvailable } from '@/lib/killswitch'
-import { normalizeSmsNumber, publishedSmsNumber, saveSmsNumber, startRelay, stopRelay, useRelayState } from '@/lib/relay'
+import { publishedSmsNumber, saveSmsNumber, startRelay, stopRelay, useRelayState } from '@/lib/relay'
+import { flagOf, joinNumber, setSmsCountry, splitNumber, useSmsCountry } from '@/lib/countries'
 import { prefs } from '@/lib/storage'
 import { humanError } from '@/lib/tx'
 
@@ -23,7 +25,9 @@ export default function Relay() {
     queryFn: async () => (await getRelayKey()).publicKey.toBase58(),
     staleTime: Infinity,
   })
-  const [number, setNumber] = useState('')
+  const [national, setNational] = useState('')
+  const country = useSmsCountry()
+  const fullNumber = joinNumber(country, national)
   const [saving, setSaving] = useState(false)
   const qc = useQueryClient()
   const published = useQuery({ queryKey: ['relaySmsPublished'], queryFn: publishedSmsNumber })
@@ -35,14 +39,18 @@ export default function Relay() {
   const hasSms = smsAvailable()
   const refreshPerm = () => setPerm(readPerm())
   useEffect(() => {
-    void prefs.get('relaySmsNumber').then((n) => setNumber(n ?? ''))
+    void prefs.get('relaySmsNumber').then((n) => {
+      const parts = n ? splitNumber(n) : null
+      if (!parts) return
+      setSmsCountry(parts.country)
+      setNational(parts.national)
+    })
   }, [])
 
   async function saveNumber() {
     setSaving(true)
     try {
-      const r = await saveSmsNumber(number)
-      setNumber(r.number)
+      const r = await saveSmsNumber(fullNumber)
       await qc.invalidateQueries({ queryKey: ['relaySmsPublished'] })
       await qc.invalidateQueries({ queryKey: ['relays'] })
       snack(
@@ -144,10 +152,25 @@ export default function Relay() {
           <Section title="SMS">
             <Field
               label="This phone's number"
-              placeholder="+91 98765 43210"
+              placeholder="98765 43210"
               keyboardType="phone-pad"
-              value={number}
-              onChangeText={setNumber}
+              textContentType="telephoneNumber"
+              autoComplete="tel"
+              value={national}
+              onChangeText={setNational}
+              left={
+                <Pressable
+                  onPress={() => router.push('/country')}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Country code ${country.name}, plus ${country.dial}. Change`}
+                  hitSlop={8}
+                  style={styles.dial}
+                >
+                  <T v="body">{flagOf(country.iso)}</T>
+                  <T v="dataStrong">+{country.dial}</T>
+                  <Icon name="menu-down" c={color.muted} />
+                </Pressable>
+              }
               help={
                 published.data
                   ? `Published: ${published.data}. Owners can send kill switch, STOP and Ask to it by SMS.`
@@ -160,7 +183,7 @@ export default function Relay() {
               label={published.data === null || published.data === undefined ? 'Save number' : 'Save and publish'}
               icon="content-save-outline"
               busy={saving}
-              disabled={saving || normalizeSmsNumber(number) === (published.data ?? undefined)}
+              disabled={saving || fullNumber === (published.data ?? undefined)}
               onPress={() => void saveNumber()}
             />
             <Card>
@@ -243,6 +266,16 @@ export default function Relay() {
 }
 
 const styles = StyleSheet.create({
+  dial: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space(0.5),
+    minHeight: 48,
+    paddingRight: space(1.5),
+    marginRight: space(1.5),
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderRightColor: color.line,
+  },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: space(2), minHeight: 72, paddingVertical: space(1) },
   stats: { flexDirection: 'row', gap: space(1.5) },
   stat: {
