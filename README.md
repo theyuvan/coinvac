@@ -122,12 +122,12 @@ There are two ways to stop a guard, and neither asks for wallet approval. Both a
 
 ### STOP and kill switch over SMS (no internet)
 
-1. Each relay phone sets an SMS number in the Relay tab before it turns Relay mode on. The number is published onchain with the relay.
+1. Each relay phone enters its SMS number in the Relay tab and taps **Save and publish**. The number is published onchain with the relay (`register_relay` the first time, `update_relay` for later changes, both signed by the relay key).
 2. The app signs a short `FS1` command with the phone key and texts it to every known relay number. Airplane mode with SMS still on is enough.
 3. The relay's headless SMS task wakes the app, checks the signature, and stops the rescue or cancels the guard. It replies by SMS to confirm, and the reply is signed by the relay key.
 4. If SMS was allowed when the guard was created, relays also text the owner when the guard arms.
 
-**Test it with one phone:** set your own number as the relay SMS number, turn Relay mode off and on so it is republished, and allow SMS permission. STOP and the kill switch then text your own number, and the phone's relay receives and acts on them. Normal SMS charges apply. A real setup has relays on other phones. Relays without a SIM, such as the Node relay on a PC, can only take commands over the internet.
+**Test it with one phone:** save your own number as the relay SMS number and allow SMS permission. STOP and the kill switch then text your own number, and the phone's relay receives and acts on them. Normal SMS charges apply. A real setup has relays on other phones. Relays without a SIM, such as the Node relay on a PC, can only take commands over the internet.
 
 ### Known gap: STOP over the internet
 
