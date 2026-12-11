@@ -141,6 +141,11 @@ export default function Profile() {
                   </T>
                 )}
               </View>
+              {p.total !== null ? (
+                <T v="small" c={color.faint}>
+                  Devnet test funds, priced at real CoinGecko prices. Not real money.
+                </T>
+              ) : null}
             </View>
 
             {priced.length ? (
