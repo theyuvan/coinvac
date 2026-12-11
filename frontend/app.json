@@ -8,7 +8,8 @@
     "scheme": "failsafe",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {}
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +23,8 @@
         "android.permission.READ_SMS"
       ],
       "predictiveBackGestureEnabled": false,
-      "package": "xyz.failsafe.app"
+      "package": "xyz.failsafe.app",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "static",
@@ -77,6 +79,17 @@
     "experiments": {
       "reactCompiler": true,
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "7cf8c19b-3cb1-4d7f-9d8b-5fae9aee9fb4"
+      }
+    },
+    "owner": "yuvann"
   }
 }

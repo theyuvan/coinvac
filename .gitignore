@@ -40,3 +40,6 @@ frontend/.impeccable/
 # short native build staging (Windows path limit)
 /x/
 frontend/modules/*/android/build/
+
+# Firebase config for push
+google-services.json

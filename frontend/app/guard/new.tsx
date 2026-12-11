@@ -15,6 +15,7 @@ import { color, radius, risk, space } from '@/components/ui/theme'
 import { BONK, GRACE_MS } from '@/lib/config'
 import { fallFloor, short, TRIGGERS, triggerSentence, useMoney, windowLabel } from '@/lib/guards'
 import { registerForSmsAlerts } from '@/lib/killswitch'
+import { registerRemotePush } from '@/lib/notify'
 import {
   useBackendStatus,
   useHoldings,
@@ -146,6 +147,7 @@ export default function NewGuard() {
       })
       const g = await fetchGuard(connection, r.guard).catch(() => null)
       if (g) void registerForSmsAlerts(g.address, g.nonce)
+      void registerRemotePush(r.guard)
       snack('Guard is on. It shows on your board.')
       router.replace({ pathname: '/guard/[id]', params: { id: r.guard.toBase58() } })
     } catch (e) {

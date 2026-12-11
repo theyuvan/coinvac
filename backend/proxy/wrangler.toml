@@ -14,8 +14,8 @@ CG_CACHE_SECONDS = "20"
 FAUCET_SOL = "0.05"
 FAUCET_TOKENS = "10"
 
-# Push tokens (optional). Create with: npx wrangler kv namespace create PUSH_KV
-# then uncomment and paste the id.
-# [[kv_namespaces]]
-# binding = "PUSH_KV"
-# id = "<id>"
+# Push tokens. "wrangler dev" keeps them locally. Before deploying, run
+# npx wrangler kv namespace create PUSH_KV and paste the real id here.
+[[kv_namespaces]]
+binding = "PUSH_KV"
+id = "local-push-kv"
