@@ -30,7 +30,8 @@ const PRESETS: Record<TriggerKind, number[]> = {
   [TriggerKind.LiquidityPull]: [30, 50, 80],
   [TriggerKind.PriceDrop]: [20, 30, 50],
   [TriggerKind.HolderDump]: [10, 20, 40],
-  [TriggerKind.PriceMove]: [25, 40, 60],
+  // 0.5% fires within minutes on a liquid token: the devnet end-to-end test of a rescue.
+  [TriggerKind.PriceMove]: [0.5, 25, 40, 60],
 }
 const WINDOWS = [15 * 60, 3600, 6 * 3600, 24 * 3600]
 const SHARES = [100, 50, 25]
