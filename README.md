@@ -111,6 +111,28 @@ Every SMS, push and report carries "Data: CoinGecko".
 - **Phone key**: an Ed25519 key on the device that can only cancel. Losing it costs nothing.
 - **Relay keys**: each relay signs its rescues and every SMS it sends, so the app can flag spoofed texts.
 
+## Stopping a rescue
+
+There are two ways to stop a guard, and neither asks for wallet approval. Both are signed by the **phone key** ([killswitch.ts](frontend/lib/killswitch.ts)), so they work when the wallet is unavailable. The phone key can turn guards off, but it can never move funds.
+
+| Action | What it does | How it is delivered |
+| --- | --- | --- |
+| **STOP** | Cancels a pending rescue during the 5-minute grace period. The guard stays on. | This phone's relay (in-process), then SMS to every relay with a published number |
+| **Kill switch** | Turns the guard off onchain (`cancel_guard_by_phone`). | This phone's relay, then internet (proxy `/cancel` submits it), then SMS |
+
+### STOP and kill switch over SMS (no internet)
+
+1. Each relay phone sets an SMS number in the Relay tab before it turns Relay mode on. The number is published onchain with the relay.
+2. The app signs a short `FS1` command with the phone key and texts it to every known relay number. Airplane mode with SMS still on is enough.
+3. The relay's headless SMS task wakes the app, checks the signature, and stops the rescue or cancels the guard. It replies by SMS to confirm, and the reply is signed by the relay key.
+4. If SMS was allowed when the guard was created, relays also text the owner when the guard arms.
+
+**Test it with one phone:** set your own number as the relay SMS number, turn Relay mode off and on so it is republished, and allow SMS permission. STOP and the kill switch then text your own number, and the phone's relay receives and acts on them. Normal SMS charges apply. A real setup has relays on other phones. Relays without a SIM, such as the Node relay on a PC, can only take commands over the internet.
+
+### Known gap: STOP over the internet
+
+STOP has no internet route yet. A relay that has no SMS number and is not running on the owner's phone, such as the Node relay on a PC, never sees STOP and goes ahead with the rescue when the grace period ends. Funds are still safe, because a rescue only pays the owner's own safe wallet, but the owner's STOP is not honored by that relay. The fix is to send STOP through the proxy, the way the kill switch already is, and have the proxy pass it to every relay.
+
 ## Security model (enforced by the program)
 
 | Threat | Why it fails |
