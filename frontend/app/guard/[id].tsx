@@ -131,6 +131,24 @@ function Detail({ g }: { g: GuardAccount }) {
       `Turns the guard off with this phone's key, no wallet needed. Goes by internet first${smsAvailable() ? ', then by SMS to the relays if you are offline' : ''}.`,
       [
         { text: 'Cancel', style: 'cancel' },
+        ...(smsAvailable()
+          ? [
+              {
+                // Offline path on purpose: signed SMS to the relays, who submit it onchain.
+                text: 'By SMS only',
+                onPress: () =>
+                  void run(
+                    'kill',
+                    async () => {
+                      const r = await killSwitch(g, 'sms')
+                      if (!r.ok) throw new Error(r.detail)
+                      return undefined
+                    },
+                    'Kill switch sent by SMS. A relay replies by SMS when the guard is off.',
+                  ),
+              },
+            ]
+          : []),
         {
           text: 'Turn off now',
           style: 'destructive',
