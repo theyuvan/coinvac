@@ -82,6 +82,8 @@ export interface RelayConfig {
   pollMs?: number;
   /** How much history to keep per token. Default 2 h. */
   historyMs?: number;
+  /** Save price history in the store, for relays that restart between rounds (e.g. a cloud alarm). */
+  persistHistory?: boolean;
 }
 
 interface Pending {
@@ -96,6 +98,7 @@ const k = {
   phone: (guard: string) => `phone:${guard}`,
   pending: (guard: string) => `pending:${guard}`,
   stopped: (guard: string) => `stopped:${guard}`,
+  history: (mint: string) => `history:${mint}`,
   pendingIndex: "pending:index",
 };
 
@@ -109,6 +112,7 @@ export class RelayEngine {
   private graceMs: number;
   private pollMs: number;
   private historyMs: number;
+  private persistHistory: boolean;
   private history = new Map<string, Snapshot[]>();
   private symbols = new Map<string, string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -125,6 +129,7 @@ export class RelayEngine {
     this.graceMs = cfg.graceMs ?? 5 * 60_000;
     this.pollMs = cfg.pollMs ?? 30_000;
     this.historyMs = cfg.historyMs ?? 2 * 3600_000;
+    this.persistHistory = cfg.persistHistory ?? false;
   }
 
   // ---------------------------------------------------------------- lifecycle
@@ -189,9 +194,14 @@ export class RelayEngine {
     if (want.some((w) => w.removals) && token.topPool) {
       snap.removals = await this.cg.liquidityEvents(token.topPool, "remove", 50).catch(() => null);
     }
+    if (this.persistHistory && !this.history.has(mint)) {
+      const saved = await this.store.get(k.history(mint));
+      if (saved) this.history.set(mint, JSON.parse(saved) as Snapshot[]);
+    }
     const hist = (this.history.get(mint) ?? []).filter((s) => s.at >= now - this.historyMs);
     hist.push(snap);
     this.history.set(mint, hist);
+    if (this.persistHistory) await this.store.set(k.history(mint), JSON.stringify(hist));
   }
 
   /** Exposed for tests and for the app's "why" screen. */

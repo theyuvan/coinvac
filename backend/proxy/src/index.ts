@@ -53,7 +53,14 @@ export interface Env {
   PROGRAM_ID?: string;
   /** Optional KV namespace for push tokens (wrangler.toml [[kv_namespaces]] binding PUSH_KV). */
   PUSH_KV?: KVNamespace;
+  /** Always-on cloud relay (Durable Object) and its key (secret, JSON byte array). */
+  RELAY?: DurableObjectNamespace;
+  RELAY_SECRET_KEY?: string;
 }
+
+export { CloudRelay } from "./relay-do";
+
+const cloudRelay = (env: Env) => env.RELAY!.get(env.RELAY!.idFromName("main"));
 
 const CG_BASE = "https://pro-api.coingecko.com/api/v3";
 const PUBLIC_DEVNET = "https://api.devnet.solana.com";
@@ -103,12 +110,25 @@ export default {
       if (url.pathname === "/cancel" && req.method === "POST") return await cancel(req, env);
       if (url.pathname === "/stop" && req.method === "POST") return await stop(req, env);
       if (url.pathname === "/stop" && req.method === "GET") return await stopStatus(url, env);
+      if (url.pathname === "/relay/status" && req.method === "GET" && env.RELAY)
+        return withCors(await cloudRelay(env).fetch("https://relay/status"));
       return json({ error: "not_found" }, 404);
     } catch (e) {
       return json({ error: "internal", message: (e as Error).message }, 500);
     }
   },
+
+  /** Cron (every minute): make sure the cloud relay's 30 s alarm is running. */
+  async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    if (env.RELAY) ctx.waitUntil(cloudRelay(env).fetch("https://relay/kick").then(() => undefined));
+  },
 };
+
+function withCors(r: Response): Response {
+  const out = new Response(r.body, r);
+  for (const [k, v] of Object.entries(CORS)) out.headers.set(k, v);
+  return out;
+}
 
 async function coingecko(req: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   const path = url.pathname.slice(3); // strip "/cg"
@@ -117,8 +137,9 @@ async function coingecko(req: Request, url: URL, env: Env, ctx: ExecutionContext
 
   // Shared edge cache: many relays polling the same token cost one upstream call per window.
   const cacheKey = new Request(`https://cg-cache${path}${url.search}`, { method: "GET" });
-  const cache = (caches as unknown as { default: Cache }).default;
-  const hit = await cache.match(cacheKey);
+  // The Cache API may be missing (e.g. inside the cloud relay's Durable Object): then skip caching.
+  const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
+  const hit = cache ? await cache.match(cacheKey).catch(() => undefined) : undefined;
   if (hit) {
     const r = new Response(hit.body, hit);
     r.headers.set("x-failsafe-cache", "hit");
@@ -140,7 +161,7 @@ async function coingecko(req: Request, url: URL, env: Env, ctx: ExecutionContext
       ...CORS,
     },
   });
-  if (upstream.ok) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+  if (upstream.ok && cache) ctx.waitUntil(cache.put(cacheKey, res.clone()).catch(() => {}));
   return res;
 }
 

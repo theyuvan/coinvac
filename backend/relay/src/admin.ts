@@ -67,7 +67,11 @@ async function ensureSol(k: Keypair, min = 0.2) {
     const sig = await conn.requestAirdrop(k.publicKey, 1 * LAMPORTS_PER_SOL);
     await conn.confirmTransaction(sig, "confirmed");
   } catch (e) {
-    throw new Error(`fund ${k.publicKey.toBase58()} with devnet SOL (https://faucet.solana.com): ${(e as Error).message}`);
+    // The devnet airdrop is often closed: fall back to the admin wallet.
+    const admin = keypair("admin", false);
+    if (!admin || admin.publicKey.equals(k.publicKey) || (await conn.getBalance(admin.publicKey)) < (min + 0.1) * LAMPORTS_PER_SOL)
+      throw new Error(`fund ${k.publicKey.toBase58()} with devnet SOL (https://faucet.solana.com): ${(e as Error).message}`);
+    await send(admin, [SystemProgram.transfer({ fromPubkey: admin.publicKey, toPubkey: k.publicKey, lamports: Math.round(min * LAMPORTS_PER_SOL) })]);
   }
 }
 

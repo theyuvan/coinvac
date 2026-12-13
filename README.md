@@ -4,7 +4,7 @@ Your wallet's emergency system that works when you can't. You set guards on toke
 
 Long Tail hackathon, Seeker Mobile Apps track. Solana devnet.
 
-> Status: backend complete (program, proxy, shared core, relay, native SMS module) and testable end to end from the CLI. The Expo app UI comes next.
+> Status: complete on devnet. Android app (Coinvac APK), Anchor program, Cloudflare proxy with an always-on cloud relay, Node relay and CLI. Tested end to end on a phone with Phantom: guards, push alerts, rescue, STOP and the kill switch over the internet and over SMS with no internet.
 
 ## Repo layout
 
@@ -58,8 +58,15 @@ npx wrangler secret put RPC_URL              # keyed devnet RPC, e.g. Helius fre
 npx wrangler secret put FAUCET_SECRET_KEY    # from `npm run admin -- faucet-setup`
 npx wrangler secret put DEMO_MINT
 npx wrangler kv namespace create PUSH_KV     # then uncomment the binding in wrangler.toml
+npx wrangler secret put RELAY_SECRET_KEY < ../../keys/cloud-relay.json   # a registered relay key (see below)
 npx wrangler deploy
 ```
+
+### Always-on cloud relay
+
+The proxy also runs a relay: the same `RelayEngine` as the phone and Node relays, inside a Durable Object ([relay-do.ts](backend/proxy/src/relay-do.ts)). An alarm runs a round every 30 s, a cron re-arms it every minute, and price history and pending rescues are kept in the object's storage. Guards stay covered when every relay phone is off. It has no SIM, so it alerts by push and takes STOP over the internet. Check it at `GET /relay/status`; the app shows the same status in the Relay tab.
+
+Its key is a normal relay key: generate a keypair, fund it with about 0.3 devnet SOL, register it (`register_relay`, open registry) and store it as the `RELAY_SECRET_KEY` secret.
 
 ### Bring up the network
 
@@ -86,6 +93,22 @@ npm run cli -- e2e --token BONK --threshold 0.02 --window 10 --grace 20 --poll 1
 ```
 
 The e2e run checks: proxy and CoinGecko health, Ask report, setup warnings, proxy cache, test funds, relay registration, guard creation, phone registration and Ask over SMS, a rescue to a thief's wallet being refused onchain, a real CoinGecko-triggered rescue landing in the safe wallet, the SMS kill switch, a rescue after cancel being refused, and closing both guards. It prints per-operation latency (p50/p95/max), proxy cache hit rate, SMS segment counts, and the key flow times (detect, rescue, end to end, kill switch). Onchain steps are skipped while the program is not deployed.
+
+## Install the app
+
+Download the signed APK (`Coinvac-1.0.0.apk`) and install it on any Android 8+ phone (arm64, armv7 and x86_64 builds inside). Install Phantom, switch it to devnet, then use **Test funds** in the app for devnet SOL and demo USDC.
+
+Build it yourself (Windows paths shown; a short folder such as `C:\f` avoids path-length errors):
+
+```bash
+cd frontend
+npx expo prebuild -p android
+cd android
+EXPO_PUBLIC_PROXY_URL=https://<your-worker>.workers.dev NODE_ENV=production \
+  ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+```
+
+Release signing reads `-P` properties for the keystore (kept outside git in `keys/`).
 
 ## How CoinGecko API is used
 
@@ -144,6 +167,6 @@ The app sends the phone-key-signed STOP to the proxy (`POST /stop`). The proxy c
 | Spoofed SMS cancel | Ed25519 signature by the guard's phone key, verified onchain |
 | Replayed old cancel | message includes `guard.nonce` (slot at creation) |
 | Spoofed relay SMS | every relay SMS carries the relay key's signature |
-| Relay goes offline | any registered relay can rescue any active guard |
+| Relay goes offline | any registered relay can rescue any active guard, and the cloud relay is always on |
 
 Known v1 limits: one guard per token account (one SPL delegate); a plain `STOP` SMS reaches only the relay it is sent to, so the app's Stop button sends a signed `FS1 S` over the internet and by SMS to every relay.

@@ -19,3 +19,16 @@ FAUCET_TOKENS = "10"
 [[kv_namespaces]]
 binding = "PUSH_KV"
 id = "49c04bd463bf460fba9b82f46330221c"
+
+# Always-on cloud relay: a Durable Object with a 30 s alarm; the cron re-arms it every minute.
+# Its key is the RELAY_SECRET_KEY secret (JSON byte array of a registered relay keypair).
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "CloudRelay"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CloudRelay"]
+
+[triggers]
+crons = ["* * * * *"]

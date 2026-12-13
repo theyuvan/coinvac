@@ -16,6 +16,7 @@ import { publishedSmsNumber, saveSmsNumber, startRelay, stopRelay, useRelayState
 import { flagOf, joinNumber, setSmsCountry, splitNumber, useSmsCountry } from '@/lib/countries'
 import { prefs } from '@/lib/storage'
 import { humanError } from '@/lib/tx'
+import { cloudRelayStatus } from '@/lib/services'
 
 export default function Relay() {
   const s = useRelayState()
@@ -136,6 +137,8 @@ export default function Relay() {
         </View>
 
         {s.lastError ? <Notice level="danger" title="Relay hit a problem" body={s.lastError} /> : null}
+
+        <CloudRelayCard />
 
         <Section title="This relay">
           <Card>
@@ -298,3 +301,24 @@ const styles = StyleSheet.create({
   logRow: { flexDirection: 'row', gap: space(1), paddingVertical: space(1) },
   hair: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
 })
+
+/** The always-on cloud relay: watches every guard and alerts by push, even when no phone relay is on. */
+function CloudRelayCard() {
+  const q = useQuery({ queryKey: ['cloud-relay'], queryFn: cloudRelayStatus, refetchInterval: 30_000 })
+  const st = q.data
+  if (!st?.configured) return null
+  const ago = st.lastRoundAt ? Math.max(0, Math.round((Date.now() - Date.parse(st.lastRoundAt)) / 1000)) : null
+  const live = ago !== null && ago < 180
+  return (
+    <Section title="Cloud relay">
+      <Card>
+        <DataRow k="Status" v={live ? 'Watching 24/7' : 'Not responding'} />
+        <DataRow k="Guards watched" v={String(st.guardsWatched)} />
+        <DataRow k="Last check" v={ago === null ? 'Not yet' : ago < 60 ? `${ago} s ago` : `${Math.round(ago / 60)} min ago`} last />
+      </Card>
+      <T v="small" c={color.muted}>
+        Runs in the cloud, so guards stay covered while this phone is off. It alerts by push; STOP reaches it over the internet.
+      </T>
+    </Section>
+  )
+}

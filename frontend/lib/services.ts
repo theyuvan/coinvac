@@ -23,3 +23,15 @@ export async function proxyHealthy(): Promise<boolean> {
     return false
   }
 }
+
+export type CloudRelayStatus = { configured: boolean; relay: string | null; lastRoundAt: string | null; guardsWatched: number }
+
+/** The always-on cloud relay's last round (null when the proxy has none or is unreachable). */
+export async function cloudRelayStatus(): Promise<CloudRelayStatus | null> {
+  try {
+    const r = await fetch(`${PROXY_URL}/relay/status`)
+    return r.ok ? ((await r.json()) as CloudRelayStatus) : null
+  } catch {
+    return null
+  }
+}
