@@ -31,9 +31,17 @@ const PRESETS: Record<TriggerKind, number[]> = {
   [TriggerKind.LiquidityPull]: [30, 50, 80],
   [TriggerKind.PriceDrop]: [20, 30, 50],
   [TriggerKind.HolderDump]: [10, 20, 40],
-  // 0.5% fires within minutes on a liquid token: the devnet end-to-end test of a rescue.
-  [TriggerKind.PriceMove]: [0.5, 25, 40, 60],
+  // 0.1% and 0.5% fire within minutes on a liquid token: devnet end-to-end tests of a rescue.
+  [TriggerKind.PriceMove]: [0.1, 0.5, 25, 40, 60],
 }
+/** Real-world defaults; the small test presets are never preselected. */
+const DEFAULT_PCT: Record<TriggerKind, number> = {
+  [TriggerKind.LiquidityPull]: 50,
+  [TriggerKind.PriceDrop]: 30,
+  [TriggerKind.HolderDump]: 20,
+  [TriggerKind.PriceMove]: 25,
+}
+const defaultPct = (k: TriggerKind) => DEFAULT_PCT[k]
 const WINDOWS = [15 * 60, 3600, 6 * 3600, 24 * 3600]
 const SHARES = [100, 50, 25]
 
@@ -141,7 +149,7 @@ export default function NewGuard() {
         safeWallet: safeKey,
         watchMint: new PublicKey(watch.address),
         triggerKind: kind,
-        thresholdBps: pct * 100,
+        thresholdBps: Math.round(pct * 100),
         windowSecs,
         amount,
       })
@@ -270,7 +278,7 @@ export default function NewGuard() {
                 selected={kind === t.kind}
                 onPress={() => {
                   setKind(t.kind)
-                  setPct(PRESETS[t.kind][1])
+                  setPct(defaultPct(t.kind))
                 }}
               />
             ))}
