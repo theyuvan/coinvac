@@ -263,6 +263,31 @@ function Detail({ g }: { g: GuardAccount }) {
             </View>
           </Card>
         </Pulse>
+      ) : g.status === GuardStatus.Active ? (
+        // Another relay may have armed it (alert by push or SMS) while this phone's relay did not.
+        <Card>
+          <View style={{ gap: space(1) }}>
+            <T v="small" c={color.muted}>
+              Got a danger alert for this guard? Stop the pending rescue on every relay. The guard stays on.
+            </T>
+            <Button
+              kind="tonal"
+              label="STOP pending rescue"
+              icon="hand-back-left-outline"
+              busy={busy === 'stop'}
+              onPress={() =>
+                void run(
+                  'stop',
+                  async () => {
+                    const r = await stopRescue(g)
+                    if (!r.ok) throw new Error(r.detail)
+                  },
+                  'Rescue stopped on every relay. The guard stays on.',
+                )
+              }
+            />
+          </View>
+        </Card>
       ) : null}
 
       {g.status === GuardStatus.Rescued ? (
