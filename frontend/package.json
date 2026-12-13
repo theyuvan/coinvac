@@ -15,8 +15,8 @@
     "start": "expo start",
     "web": "expo start --web"
   },
-  "displayName": "Failsafe",
-  "description": "Failsafe: your wallet's emergency system (Seeker / Android)",
+  "displayName": "Coinvac",
+  "description": "Coinvac: your wallet's emergency system (Seeker / Android)",
   "main": "./index.js",
   "version": "1.0.0",
   "dependencies": {

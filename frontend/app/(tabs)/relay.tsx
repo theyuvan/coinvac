@@ -206,7 +206,7 @@ export default function Relay() {
                 title="Run in the background"
                 sub={
                   perm.battery
-                    ? 'Battery optimisation is off for Failsafe'
+                    ? 'Battery optimisation is off for Coinvac'
                     : 'Android may pause the relay to save battery'
                 }
                 trailing={

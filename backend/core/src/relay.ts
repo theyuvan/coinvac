@@ -226,7 +226,7 @@ export class RelayEngine {
   private async warn(g: GuardAccount, pending: Pending) {
     const mins = Math.max(1, Math.round(this.graceMs / 60_000));
     const text = `${pending.reason}. Moving your funds to your safe wallet in ${mins} min. Reply STOP to cancel. Data: CoinGecko`;
-    await this.notify(g.address, "Failsafe: danger detected", text);
+    await this.notify(g.address, "Coinvac: danger detected", text);
     pending.warned = true;
     await this.savePending(pending);
   }
@@ -258,7 +258,7 @@ export class RelayEngine {
         const sig = await this.rescue(guard, pending.reasonCode);
         await this.clearPending(id);
         this.p.onEvent?.({ type: "rescued", guard: id, signature: sig });
-        await this.notify(guard.address, "Failsafe: funds moved to safety", `Rescued: funds are in your safe wallet. ${explorerTx(sig)}`);
+        await this.notify(guard.address, "Coinvac: funds moved to safety", `Rescued: funds are in your safe wallet. ${explorerTx(sig)}`);
       } catch (e) {
         // Another relay may have won the race: that is fine, the guard is no longer active.
         const after = await fetchGuard(this.conn, guard.address).catch(() => null);
@@ -300,36 +300,36 @@ export class RelayEngine {
       case "phone": {
         const { cmd } = msg;
         const guard = await fetchGuard(this.conn, cmd.guard);
-        if (!guard) return sign("Failsafe: guard not found.");
+        if (!guard) return sign("Coinvac: guard not found.");
         if (!verifyPhoneCommand(cmd, guard.phoneKey) || cmd.nonce !== guard.nonce) {
-          return sign("Failsafe: signature not valid for this guard. Nothing changed.");
+          return sign("Coinvac: signature not valid for this guard. Nothing changed.");
         }
         const id = guard.address.toBase58();
         if (cmd.op === "R") {
           await this.store.set(k.phone(id), number);
-          return sign(`Failsafe relay: alerts for guard ${id.slice(0, 6)} will come to this number.`);
+          return sign(`Coinvac relay: alerts for guard ${id.slice(0, 6)} will come to this number.`);
         }
         if (cmd.op === "S") {
           // Answer with what is true onchain: another relay may have rescued already.
           if (guard.status === GuardStatus.Rescued)
-            return sign(`Failsafe: too late, guard ${id.slice(0, 6)} was already rescued to your safe wallet.`);
-          if (guard.status !== GuardStatus.Active) return sign(`Failsafe: guard ${id.slice(0, 6)} is already off.`);
+            return sign(`Coinvac: too late, guard ${id.slice(0, 6)} was already rescued to your safe wallet.`);
+          if (guard.status !== GuardStatus.Active) return sign(`Coinvac: guard ${id.slice(0, 6)} is already off.`);
           const wasPending = !!(await this.store.get(k.pending(id)));
           await this.stopPending(id);
           return sign(
             wasPending
-              ? `Failsafe: rescue stopped for guard ${id.slice(0, 6)} on this relay. Guard stays on.`
-              : `Failsafe: no rescue pending on this relay for guard ${id.slice(0, 6)}. Guard stays on.`
+              ? `Coinvac: rescue stopped for guard ${id.slice(0, 6)} on this relay. Guard stays on.`
+              : `Coinvac: no rescue pending on this relay for guard ${id.slice(0, 6)}. Guard stays on.`
           );
         }
         // Cancel: submit onchain; the program re-verifies the same signature.
-        if (guard.status !== GuardStatus.Active) return sign("Failsafe: guard already inactive.");
+        if (guard.status !== GuardStatus.Active) return sign("Coinvac: guard already inactive.");
         try {
           const sig = await this.submitPhoneCancel(guard, cmd.signature);
-          return sign(`Failsafe: guard ${id.slice(0, 6)} is OFF. ${explorerTx(sig)}`);
+          return sign(`Coinvac: guard ${id.slice(0, 6)} is OFF. ${explorerTx(sig)}`);
         } catch (e) {
           this.fail("cancel", e);
-          return sign("Failsafe: cancel failed onchain, try again or text another relay.");
+          return sign("Coinvac: cancel failed onchain, try again or text another relay.");
         }
       }
       case "stop": {
@@ -340,7 +340,7 @@ export class RelayEngine {
             stopped.push(id.slice(0, 6));
           }
         }
-        return sign(stopped.length ? `Failsafe: rescue stopped (${stopped.join(", ")}).` : "Failsafe: no pending rescue for this number.");
+        return sign(stopped.length ? `Coinvac: rescue stopped (${stopped.join(", ")}).` : "Coinvac: no pending rescue for this number.");
       }
       case "ask": {
         try {
@@ -348,7 +348,7 @@ export class RelayEngine {
           return sign(r ? r.text : `No Solana token found for "${msg.query}". Data: CoinGecko`);
         } catch (e) {
           this.fail("ask", e);
-          return sign("Failsafe: report unavailable right now.");
+          return sign("Coinvac: report unavailable right now.");
         }
       }
       case "help":

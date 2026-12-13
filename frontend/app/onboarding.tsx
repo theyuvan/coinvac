@@ -106,7 +106,7 @@ export default function Onboarding() {
             >
               <Mark size={44} />
               <T v="display" accessibilityRole="header">
-                Failsafe
+                Coinvac
               </T>
             </View>
           </Rise>
@@ -204,7 +204,7 @@ export default function Onboarding() {
               }}
             />
             <T v="small" c={color.muted} style={{ textAlign: 'center' }}>
-              Uses Mobile Wallet Adapter. Failsafe never holds your keys.
+              Uses Mobile Wallet Adapter. Coinvac never holds your keys.
             </T>
           </>
         )}

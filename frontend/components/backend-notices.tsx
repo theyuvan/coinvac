@@ -9,7 +9,7 @@ export function BackendNotices() {
       <Notice
         level="danger"
         icon="cloud-off-outline"
-        title="Can't reach Failsafe"
+        title="Can't reach Coinvac"
         body="Guards already set keep working on the relays. New guards, reports and the online kill switch wait until the connection is back."
         action={{ label: 'Try again', onPress: () => void refetch(), busy: isFetching }}
       />
@@ -19,7 +19,7 @@ export function BackendNotices() {
       <Notice
         level="caution"
         icon="progress-wrench"
-        title="Failsafe program is not on devnet yet"
+        title="Coinvac program is not on devnet yet"
         body="Reports and Relay mode work now. Setting guards opens once the program is deployed."
       />
     )

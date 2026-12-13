@@ -1,4 +1,4 @@
-# Failsafe
+# Coinvac
 
 Your wallet's emergency system that works when you can't. You set guards on tokens you hold; relay phones watch those tokens with CoinGecko data; if liquidity is pulled, a top holder dumps or the price collapses, a relay moves your funds to **your own** safe wallet. A Solana program makes any other destination impossible. One SMS, even with no internet, kills a guard.
 

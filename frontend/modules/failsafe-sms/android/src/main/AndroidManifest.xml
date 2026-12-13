@@ -28,7 +28,7 @@
         android:foregroundServiceType="specialUse">
       <property
           android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-          android:value="Failsafe relay: watches token risk data and submits user-protecting rescue and cancel transactions while the screen is off" />
+          android:value="Coinvac relay: watches token risk data and submits user-protecting rescue and cancel transactions while the screen is off" />
     </service>
 
     <service

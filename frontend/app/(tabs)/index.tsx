@@ -139,7 +139,7 @@ export default function Board() {
         <View style={styles.brandRow}>
           <Mark size={32} />
           <T v="title" style={{ flex: 1 }} accessibilityRole="header">
-            Failsafe
+            Coinvac
           </T>
           <BarPill label="Devnet" />
           <BarPill label={relay.on ? 'Relay on' : 'Relay off'} dot={relay.on ? color.safe : color.faint} />
@@ -214,7 +214,7 @@ export default function Board() {
                     No guards on this ridge yet
                   </T>
                   <T v="small" c={color.muted} style={{ textAlign: 'center' }}>
-                    Pick a token you hold and say what counts as danger. Failsafe watches CoinGecko and moves it to your
+                    Pick a token you hold and say what counts as danger. Coinvac watches CoinGecko and moves it to your
                     safe wallet, with time for you to stop it.
                   </T>
                   <Button

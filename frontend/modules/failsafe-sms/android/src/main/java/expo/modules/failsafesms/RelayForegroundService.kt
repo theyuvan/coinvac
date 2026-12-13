@@ -33,7 +33,7 @@ class RelayForegroundService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Failsafe relay on"
+    val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Coinvac relay on"
     val text = intent?.getStringExtra(EXTRA_TEXT) ?: "Watching guards with CoinGecko data"
     ensureChannel()
     val n = notification(title, text)
@@ -71,7 +71,7 @@ class RelayForegroundService : Service() {
     if (nm.getNotificationChannel(CHANNEL) == null) {
       nm.createNotificationChannel(
         NotificationChannel(CHANNEL, "Relay mode", NotificationManager.IMPORTANCE_LOW).apply {
-          description = "Shown while this phone relays for Failsafe guards"
+          description = "Shown while this phone relays for Coinvac guards"
         }
       )
     }

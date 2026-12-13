@@ -114,7 +114,7 @@ function Detail({ g }: { g: GuardAccount }) {
   const confirmOff = () =>
     Alert.alert(
       'Turn off this guard?',
-      `${sym} stops being watched and Failsafe can no longer move it. You can set a new guard any time.`,
+      `${sym} stops being watched and Coinvac can no longer move it. You can set a new guard any time.`,
       [
         { text: 'Keep it on', style: 'cancel' },
         {

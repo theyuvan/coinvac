@@ -1,5 +1,5 @@
 /**
- * Failsafe SMS protocol. Plain GSM-7 text, so it fits one SMS on any phone.
+ * Coinvac SMS protocol. Plain GSM-7 text, so it fits one SMS on any phone.
  *
  * Phone -> relay (signed by the phone key, 104-byte payload, base64 = 140 chars):
  *   FS1 C <b64>   cancel: payload = guard(32) | nonce(8) | sig(64), sig over "FSCANCEL"|guard|nonce
@@ -154,4 +154,4 @@ export function normalizeNumber(n: string): string {
 }
 
 export const HELP_TEXT =
-  "Failsafe relay. Text '? <token or address>' for a health report. Reply STOP to cancel a pending rescue.";
+  "Coinvac relay. Text '? <token or address>' for a health report. Reply STOP to cancel a pending rescue.";

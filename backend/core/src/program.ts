@@ -1,5 +1,5 @@
 /**
- * Hand-written client for the Failsafe Anchor program. No Anchor runtime needed,
+ * Hand-written client for the Coinvac Anchor program. No Anchor runtime needed,
  * so it runs the same in React Native, Node and a Cloudflare Worker.
  * Discriminators = sha256("global:<ix>")[0..8] / sha256("account:<Name>")[0..8];
  * test/program.test.ts recomputes them.

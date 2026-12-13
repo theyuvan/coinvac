@@ -60,12 +60,12 @@ export async function startAndroidRelay(o: AndroidRelayOptions): Promise<RelayEn
       push: proxyPush(o.proxyBase, o.relayKeypair),
       stoppedAt: proxyStopCheck(o.proxyBase),
       onEvent: (ev) => {
-        if (ev.type === "guards") Sms?.updateRelayService("Failsafe relay on", `Watching ${ev.count} guard${ev.count === 1 ? "" : "s"} · Data: CoinGecko`);
+        if (ev.type === "guards") Sms?.updateRelayService("Coinvac relay on", `Watching ${ev.count} guard${ev.count === 1 ? "" : "s"} · Data: CoinGecko`);
         o.onEvent?.(ev);
       },
     },
   });
-  Sms?.startRelayService("Failsafe relay on", "Starting · Data: CoinGecko");
+  Sms?.startRelayService("Coinvac relay on", "Starting · Data: CoinGecko");
   if (Sms) {
     const e = engine;
     sub = Sms.addListener("onSmsReceived", (sms) => void handle(e, sms));

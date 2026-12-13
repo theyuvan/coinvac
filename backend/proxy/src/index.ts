@@ -1,5 +1,5 @@
 /**
- * Failsafe proxy (Cloudflare Worker).
+ * Coinvac proxy (Cloudflare Worker).
  *
  * Keeps every secret out of the APK:
  *   GET  /cg/<path>?<query>   -> https://pro-api.coingecko.com/api/v3/<path> with the API key, edge-cached
@@ -58,7 +58,7 @@ export interface Env {
 const CG_BASE = "https://pro-api.coingecko.com/api/v3";
 const PUBLIC_DEVNET = "https://api.devnet.solana.com";
 
-/** Only the CoinGecko data Failsafe uses can be reached through the proxy. */
+/** Only the CoinGecko data Coinvac uses can be reached through the proxy. */
 const CG_ALLOW = [
   /^\/ping$/,
   /^\/simple\/price$/,

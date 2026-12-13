@@ -2,7 +2,7 @@ import { PublicKey } from '@solana/web3.js'
 import { PROGRAM_ID } from '@failsafe/core'
 
 /**
- * Everything the app talks to goes through the Failsafe proxy: CoinGecko, devnet RPC,
+ * Everything the app talks to goes through the Coinvac proxy: CoinGecko, devnet RPC,
  * faucet, push and the internet kill switch. No API key exists in the app.
  * Emulator default reaches the host's `npm run proxy:dev` at 10.0.2.2.
  */

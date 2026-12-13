@@ -1,5 +1,5 @@
 /**
- * CoinGecko client. It always talks to the Failsafe proxy (never to CoinGecko
+ * CoinGecko client. It always talks to the Coinvac proxy (never to CoinGecko
  * directly), so no API key exists outside the proxy.
  * Every value shown to a person must carry ATTRIBUTION.
  */

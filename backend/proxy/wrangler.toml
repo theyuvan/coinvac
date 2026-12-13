@@ -2,6 +2,7 @@ name = "failsafe-proxy"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
+workers_dev = true
 
 # Secrets (set with `npx wrangler secret put <NAME>`, never in this file):
 #   CG_API_KEY         CoinGecko Pro/Analyst key
@@ -14,8 +15,7 @@ CG_CACHE_SECONDS = "20"
 FAUCET_SOL = "0.05"
 FAUCET_TOKENS = "10"
 
-# Push tokens. "wrangler dev" keeps them locally. Before deploying, run
-# npx wrangler kv namespace create PUSH_KV and paste the real id here.
+# Push tokens and internet STOPs. "wrangler dev" keeps a local copy.
 [[kv_namespaces]]
 binding = "PUSH_KV"
-id = "local-push-kv"
+id = "49c04bd463bf460fba9b82f46330221c"
