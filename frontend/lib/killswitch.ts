@@ -72,14 +72,26 @@ export async function killSwitch(g: GuardAccount, prefer?: Channel): Promise<Sen
   return smsToRelays(sms)
 }
 
-/** STOP a pending rescue. The guard stays on. */
+/**
+ * STOP a pending rescue on every relay. The guard stays on.
+ * This phone's relay first, then the internet (the proxy records it for every relay),
+ * then SMS to relays, so it works with any one of them.
+ */
 export async function stopRescue(g: Pick<GuardAccount, 'address' | 'nonce'>): Promise<SendResult> {
   const body = encodePhoneCommand('S', g.address, g.nonce, await getPhoneKey())
   const relay = localRelay()
   if (relay) await relay.handleSms('this-phone', body)
+  let online = false
+  try {
+    const r = await proxyPost<{ ok?: boolean; status?: string }>('/stop', { sms: body })
+    if (r.status === 200 && r.body.ok) online = true
+    else if (r.status === 200 && r.body.status)
+      return { ok: false, channel: 'internet', detail: `Too late: the guard is already ${r.body.status.toLowerCase()}.` }
+  } catch {}
   const sms = smsAvailable() ? await smsToRelays(body) : null
-  if (relay) return { ok: true, channel: 'this-phone', detail: 'Rescue stopped. The guard stays on.' }
-  return sms ?? { ok: false, channel: 'sms', detail: 'STOP needs SMS or Relay mode on this phone.' }
+  if (online) return { ok: true, channel: 'internet', detail: 'Rescue stopped on every relay. The guard stays on.' }
+  if (relay) return { ok: true, channel: 'this-phone', detail: 'Rescue stopped on this phone. No internet, so other relays get it by SMS.' }
+  return sms ?? { ok: false, channel: 'sms', detail: 'STOP needs internet, SMS or Relay mode on this phone.' }
 }
 
 /** After creating a guard: relays learn which number gets SMS alerts (only if SMS is allowed). */

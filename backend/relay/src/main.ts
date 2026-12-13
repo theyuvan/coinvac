@@ -10,7 +10,7 @@
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { LAMPORTS_PER_SOL, Transaction } from "@solana/web3.js";
-import { RelayEngine, confirmByPolling, proxyPush, registerRelayIx } from "@failsafe/core";
+import { RelayEngine, confirmByPolling, proxyPush, proxyStopCheck, registerRelayIx } from "@failsafe/core";
 import { FileKV, KEYS, PROGRAM, PROXY_URL, coingecko, connection, keypair, keypairFromFile } from "./env";
 
 const conn = connection();
@@ -29,6 +29,7 @@ const engine = new RelayEngine({
   platform: {
     log,
     push: proxyPush(PROXY_URL, relay),
+    stoppedAt: proxyStopCheck(PROXY_URL),
     onEvent: (e) => log("info", `event ${e.type}`, e),
   },
 });

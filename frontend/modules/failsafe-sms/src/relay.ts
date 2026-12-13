@@ -5,7 +5,7 @@
 import { AppRegistry, PermissionsAndroid, Platform } from "react-native";
 import type { Keypair } from "@solana/web3.js";
 import type { Connection } from "@solana/web3.js";
-import { CoinGecko, RelayEngine, proxyPush, type KV, type RelayEvent } from "@failsafe/core";
+import { CoinGecko, RelayEngine, proxyPush, proxyStopCheck, type KV, type RelayEvent } from "@failsafe/core";
 import Sms, { type IncomingSms } from "./FailsafeSmsModule";
 
 export const HEADLESS_TASK = "FailsafeSmsTask";
@@ -58,6 +58,7 @@ export async function startAndroidRelay(o: AndroidRelayOptions): Promise<RelayEn
       log: (level, msg) => console[level === "error" ? "warn" : "log"](`[relay] ${msg}`),
       sendSms: smsOk ? async (to, body) => void (await Sms!.sendSms(to, body)) : undefined,
       push: proxyPush(o.proxyBase, o.relayKeypair),
+      stoppedAt: proxyStopCheck(o.proxyBase),
       onEvent: (ev) => {
         if (ev.type === "guards") Sms?.updateRelayService("Failsafe relay on", `Watching ${ev.count} guard${ev.count === 1 ? "" : "s"} · Data: CoinGecko`);
         o.onEvent?.(ev);

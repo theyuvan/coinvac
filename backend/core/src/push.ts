@@ -73,3 +73,14 @@ export function proxyPush(proxyBase: string, relay: Keypair, fetchImpl: typeof f
     if (!res.ok && res.status !== 404) throw new Error(`notify ${res.status}: ${await res.text()}`);
   };
 }
+
+/** Reads the time the owner sent STOP over the internet for a guard (proxy GET /stop). */
+export function proxyStopCheck(proxyBase: string, fetchImpl: typeof fetch = fetch) {
+  const base = proxyBase.replace(/\/+$/, "");
+  return async (guard: PublicKey): Promise<number> => {
+    const res = await fetchImpl(`${base}/stop?guard=${guard.toBase58()}`);
+    if (!res.ok) return 0;
+    const b = (await res.json()) as { stoppedAt?: number };
+    return Number(b.stoppedAt ?? 0);
+  };
+}

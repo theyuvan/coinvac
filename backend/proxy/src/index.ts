@@ -101,6 +101,8 @@ export default {
       if (url.pathname === "/push/register" && req.method === "POST") return await pushRegister(req, env);
       if (url.pathname === "/notify" && req.method === "POST") return await notify(req, env);
       if (url.pathname === "/cancel" && req.method === "POST") return await cancel(req, env);
+      if (url.pathname === "/stop" && req.method === "POST") return await stop(req, env);
+      if (url.pathname === "/stop" && req.method === "GET") return await stopStatus(url, env);
       return json({ error: "not_found" }, 404);
     } catch (e) {
       return json({ error: "internal", message: (e as Error).message }, 500);
@@ -268,6 +270,31 @@ async function notify(req: Request, env: Env): Promise<Response> {
     }),
   });
   return json({ ok: r.ok, expo: await r.json().catch(() => null) }, r.ok ? 200 : 502);
+}
+
+/**
+ * STOP over the internet: the owner's phone-key-signed STOP is recorded here so every
+ * relay (with SMS or not) skips the pending rescue. Nothing changes onchain.
+ */
+async function stop(req: Request, env: Env): Promise<Response> {
+  if (!env.PUSH_KV) return json({ error: "stop_not_configured" }, 503);
+  const { sms } = (await req.json().catch(() => ({}))) as { sms?: string };
+  const parsed = parseInbound(String(sms ?? ""));
+  if (parsed.type !== "phone" || parsed.cmd.op !== "S") return json({ error: "not_a_stop" }, 400);
+  const g = await fetchGuard(rpcConn(env), parsed.cmd.guard);
+  if (!g) return json({ error: "guard_not_found" }, 404);
+  if (parsed.cmd.nonce !== g.nonce || !verifyPhoneCommand(parsed.cmd, g.phoneKey)) return json({ error: "bad_signature" }, 401);
+  if (g.status !== GuardStatus.Active) return json({ ok: false, status: GuardStatus[g.status] });
+  const at = Date.now();
+  await env.PUSH_KV.put(`stop:${g.address.toBase58()}`, String(at), { expirationTtl: 60 * 60 });
+  return json({ ok: true, stoppedAt: at });
+}
+
+async function stopStatus(url: URL, env: Env): Promise<Response> {
+  const guard = pubkeyOrNull(url.searchParams.get("guard") ?? undefined);
+  if (!guard) return json({ error: "bad_request" }, 400);
+  const at = env.PUSH_KV ? await env.PUSH_KV.get(`stop:${guard.toBase58()}`) : null;
+  return json({ stoppedAt: at ? Number(at) : 0 });
 }
 
 async function cancel(req: Request, env: Env): Promise<Response> {

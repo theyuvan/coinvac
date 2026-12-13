@@ -54,6 +54,8 @@ export interface RelayPlatform {
   sendSms?(to: string, body: string): Promise<void>;
   /** Push to the guard owner's app (e.g. via the proxy's /notify). */
   push?(guard: PublicKey, title: string, body: string): Promise<void>;
+  /** When the owner sent STOP over the internet (proxy /stop), in ms; 0 if not. */
+  stoppedAt?(guard: PublicKey): Promise<number>;
   log(level: "info" | "warn" | "error", msg: string, extra?: unknown): void;
   /** Called on every state change, for the app's UI. */
   onEvent?(e: RelayEvent): void;
@@ -237,6 +239,13 @@ export class RelayEngine {
       if (!active.has(id)) {
         // Cancelled, rescued by another relay, or closed.
         await this.clearPending(id);
+        continue;
+      }
+      // A STOP sent over the internet reaches every relay, SMS or not.
+      const remoteStop = await this.p.stoppedAt?.(new PublicKey(id)).catch(() => 0);
+      if (remoteStop && remoteStop >= pending.rescueAt - this.graceMs) {
+        this.p.log("info", `stopped ${id} by the owner over the internet`);
+        await this.stopPending(id);
         continue;
       }
       if (now < pending.rescueAt) continue;
