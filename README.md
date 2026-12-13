@@ -117,7 +117,7 @@ There are two ways to stop a guard, and neither asks for wallet approval. Both a
 
 | Action | What it does | How it is delivered |
 | --- | --- | --- |
-| **STOP** | Cancels a pending rescue during the 5-minute grace period. The guard stays on. | This phone's relay (in-process), then SMS to every relay with a published number |
+| **STOP** | Cancels a pending rescue during the 5-minute grace period. The guard stays on. | This phone's relay (in-process), then internet (proxy `/stop` records it and every relay checks before rescuing), then SMS |
 | **Kill switch** | Turns the guard off onchain (`cancel_guard_by_phone`). | This phone's relay, then internet (proxy `/cancel` submits it), then SMS |
 
 ### STOP and kill switch over SMS (no internet)
@@ -131,9 +131,9 @@ There are two ways to stop a guard, and neither asks for wallet approval. Both a
 
 **Test it with one phone:** save your own number as the relay SMS number and allow SMS permission. STOP and the kill switch then text your own number, and the phone's relay receives and acts on them. Normal SMS charges apply. A real setup has relays on other phones. Relays without a SIM, such as the Node relay on a PC, can only take commands over the internet.
 
-### Known gap: STOP over the internet
+### STOP over the internet
 
-STOP has no internet route yet. A relay that has no SMS number and is not running on the owner's phone, such as the Node relay on a PC, never sees STOP and goes ahead with the rescue when the grace period ends. Funds are still safe, because a rescue only pays the owner's own safe wallet, but the owner's STOP is not honored by that relay. The fix is to send STOP through the proxy, the way the kill switch already is, and have the proxy pass it to every relay.
+The app sends the phone-key-signed STOP to the proxy (`POST /stop`). The proxy checks the signature and nonce against the guard and records the time. Before any rescue, every relay asks the proxy (`GET /stop?guard=`) and skips the rescue if the owner stopped it after it armed. Nothing changes onchain, so this works for relays without SMS, such as the Node relay on a PC.
 
 ## Security model (enforced by the program)
 
@@ -146,4 +146,4 @@ STOP has no internet route yet. A relay that has no SMS number and is not runnin
 | Spoofed relay SMS | every relay SMS carries the relay key's signature |
 | Relay goes offline | any registered relay can rescue any active guard |
 
-Known v1 limits: one guard per token account (one SPL delegate); a plain `STOP` reply reaches only the relay it is sent to, so the app's Stop button sends a signed `FS1 S` to every relay.
+Known v1 limits: one guard per token account (one SPL delegate); a plain `STOP` SMS reaches only the relay it is sent to, so the app's Stop button sends a signed `FS1 S` over the internet and by SMS to every relay.
