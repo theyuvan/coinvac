@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/theyuvan/coinvac/releases/latest/download/Coinvac-1.0.0.apk"><b>Download the APK</b></a> ·
-  <a href="https://github.com/theyuvan/coinvac/releases/latest">Demo video</a> ·
+  <a href="https://github.com/theyuvan/coinvac/releases/download/v1.0.0/coinvac-demo.mp4">Demo video (3 min)</a> ·
   <a href="#try-it-in-five-minutes">Try it</a> ·
   <a href="#how-coingecko-api-is-used">CoinGecko</a> ·
   <a href="#how-solana-mobile-is-used">Solana Mobile</a>

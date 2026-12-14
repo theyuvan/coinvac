@@ -9,7 +9,7 @@ Guard a Solana token you hold. If it rugs, your tokens move to your own safe wal
 
 <p align="center">
   <a href="https://github.com/theyuvan/coinvac/releases/latest/download/Coinvac-1.0.0.apk"><b>Download the APK</b></a> ·
-  <a href="https://github.com/theyuvan/coinvac/releases/latest">Demo video</a> ·
+  <a href="https://github.com/theyuvan/coinvac/releases/download/v1.0.0/coinvac-demo.mp4">Demo video (3 min)</a> ·
   <a href="../README.md">README and setup</a>
 </p>
 
