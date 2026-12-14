@@ -13,10 +13,14 @@ CFG = json.loads((HERE / "segments.json").read_text(encoding="utf-8"))
 SEGS = CFG["segments"]
 CUT = os.environ.get("CUT")          # e.g. CUT=3min: a subset of steps, the pitch trimmed to its opening
 PITCH_LEN = None
+PITCH_RANGES = None
+INTRO = True
 if CUT:
     c = CFG["cuts"][CUT]
     SEGS = [s for s in SEGS if s["title"] in c["steps"]]
     PITCH_LEN = c.get("pitch_seconds")
+    PITCH_RANGES = c.get("pitch_ranges")
+    INTRO = c.get("intro", True)
     FINAL = FINAL.with_name(c["file"])
     OUT = OUT / CUT
     OUT.mkdir(parents=True, exist_ok=True)
@@ -127,7 +131,16 @@ def segments():
 
 
 def final():
-    parts = [PITCH, OUT / "intro.mp4", *[OUT / f"seg{i:02d}.mp4" for i in range(N)], OUT / "outro.mp4"]
+    pitch = PITCH
+    if PITCH_RANGES:   # keep whole pitch scenes only, so every line and animation stays intact
+        pitch = OUT / "pitch_cut.mp4"
+        fc, k = "", len(PITCH_RANGES)
+        for j, (a, b) in enumerate(PITCH_RANGES):
+            fc += (f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS[v{j}];"
+                   f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st={b - a - 0.05:.3f}:d=0.05[a{j}];")
+        fc += "".join(f"[v{j}][a{j}]" for j in range(k)) + f"concat=n={k}:v=1:a=1[v][a]"
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(PITCH), "-filter_complex", fc, "-map", "[v]", "-map", "[a]", *ENC, str(pitch)])
+    parts = [pitch, *([OUT / "intro.mp4"] if INTRO else []), *[OUT / f"seg{i:02d}.mp4" for i in range(N)], OUT / "outro.mp4"]
     ins, fc = [], ""
     for j, p in enumerate(parts):
         if j == 0 and PITCH_LEN:

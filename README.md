@@ -246,17 +246,6 @@ EXPO_PUBLIC_PROXY_URL=https://<your-worker>.workers.dev NODE_ENV=production \
 
 On Windows, build from a short folder such as `C:\f` to avoid path-length errors. Release signing reads the keystore from `-P` properties; keep the keystore outside git.
 
-### Test without a phone
-
-The CLI plays the app: a local keypair stands in for the wallet, and it simulates the SMS phone and Relay mode.
-
-```bash
-npm run proxy:dev           # terminal 1
-npm run cli -- e2e          # terminal 2: scripted end-to-end run with latency metrics
-```
-
-The run checks CoinGecko health, Ask, test funds, relay registration, guard creation, a rescue to a thief's wallet being refused on-chain, a real CoinGecko-triggered rescue landing in the safe wallet, the SMS kill switch, and closing the guards.
-
 ## SMS protocol
 
 Every command fits in one plain SMS ([backend/core/src/sms.ts](backend/core/src/sms.ts)).
@@ -302,7 +291,6 @@ backend/
   core/      shared TypeScript: program client, CoinGecko client, triggers, SMS protocol, relay engine
   relay/     Node relay, admin CLI, live smoke test
 frontend/    the Android app (Expo), with modules/failsafe-sms (Kotlin)
-cli/         terminal stand-in for the app: interactive and scripted end-to-end runs
 pitch/       the pitch and demo video sources
 docs/images  README images
 ```

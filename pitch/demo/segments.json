@@ -272,7 +272,6 @@
  "cuts": {
   "3min": {
    "file": "Coinvac-demo-3min.mp4",
-   "pitch_seconds": 13.6,
    "steps": [
     "Connect your wallet",
     "Any phone is a relay",
@@ -287,6 +286,73 @@
     "Rescued",
     "Close and get rent back",
     "Proof on Explorer",
+    "Ask, online"
+   ],
+   "pitch_ranges": [
+    [
+     0,
+     21.88
+    ],
+    [
+     27.56,
+     34.99
+    ]
+   ]
+  },
+  "3min15": {
+   "file": "Coinvac-pitch-and-demo-3min15.mp4",
+   "intro": false,
+   "pitch_ranges": [
+    [
+     0,
+     34.99
+    ],
+    [
+     53.2,
+     61.83
+    ]
+   ],
+   "steps": [
+    "Connect your wallet",
+    "Any phone is a relay",
+    "Set a guard",
+    "Approve in Phantom",
+    "Live on-chain",
+    "Alerts by SMS",
+    "Now, go offline",
+    "Ask by SMS",
+    "Danger detected",
+    "Reply STOP by SMS",
+    "Rescued",
+    "Close and get rent back",
+    "Ask, online"
+   ]
+  },
+  "3min05": {
+   "file": "Coinvac-pitch-and-demo-3min05.mp4",
+   "intro": false,
+   "pitch_ranges": [
+    [
+     0,
+     34.99
+    ],
+    [
+     53.2,
+     61.83
+    ]
+   ],
+   "steps": [
+    "Connect your wallet",
+    "Any phone is a relay",
+    "Set a guard",
+    "Approve in Phantom",
+    "Live on-chain",
+    "Now, go offline",
+    "Ask by SMS",
+    "Danger detected",
+    "Reply STOP by SMS",
+    "Rescued",
+    "Close and get rent back",
     "Ask, online"
    ]
   }

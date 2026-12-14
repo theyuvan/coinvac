@@ -58,3 +58,6 @@ pitch/audio/
 pitch/*.wav
 pitch/logo.png
 __pycache__/
+
+# local test harness (not part of the app)
+cli/
