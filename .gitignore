@@ -29,6 +29,7 @@ android/build/
 docs/*
 !docs/images/
 !docs/coinvac.md
+!docs/pitch/
 
 # --- local runtime state ---
 keys/
@@ -46,17 +47,9 @@ frontend/modules/*/android/build/
 # Firebase config for push
 google-services.json
 
-# pitch video renders and source videos
-pitch/frames/
-pitch/preview/
-pitch/build.html
-pitch/*.mp4
-pitch/*.jpg
+# videos stay local, except the three in docs/pitch
 *.mp4
-pitch/demo/build/
-pitch/audio/
-pitch/*.wav
-pitch/logo.png
+!docs/pitch/*.mp4
 __pycache__/
 
 # local test harness (not part of the app)

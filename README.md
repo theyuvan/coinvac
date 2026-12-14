@@ -291,8 +291,7 @@ backend/
   core/      shared TypeScript: program client, CoinGecko client, triggers, SMS protocol, relay engine
   relay/     Node relay, admin CLI, live smoke test
 frontend/    the Android app (Expo), with modules/failsafe-sms (Kotlin)
-pitch/       the pitch and demo video sources
-docs/images  README images
+docs/        README images, project overview (coinvac.md), pitch/ videos (demo, pitch, full demo)
 ```
 
 The code still uses the working name Failsafe in places (package names, the program name, the `FS1` SMS prefix).
