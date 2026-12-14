@@ -1,9 +1,8 @@
 /** App chrome: top app bar, screen scaffold, notices, snackbar, attribution. */
 import { router } from 'expo-router'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Pressable, ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native'
+import { Linking, Pressable, ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { ATTRIBUTION } from '@failsafe/core'
 import { Contours } from './art'
 import { Button, Icon, IconButton, type IconName } from './controls'
 import { T } from './text'
@@ -125,19 +124,29 @@ export function Notice({
   )
 }
 
-/** Data source line. Every CoinGecko figure in the app sits above one of these. */
+/** Data source line, per CoinGecko's attribution guide. Every CoinGecko figure in the app sits above one of these. */
+export const COINGECKO_URL = 'https://www.coingecko.com/en/api?utm_source=coinvac&utm_medium=referral'
 export function Attribution({ at }: { at?: number }) {
   const time = at
     ? new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
     : null
   return (
-    <View style={styles.attr}>
+    <Pressable
+      onPress={() => Linking.openURL(COINGECKO_URL)}
+      accessibilityRole="link"
+      accessibilityLabel="Data provided by CoinGecko. Opens coingecko.com"
+      hitSlop={8}
+      style={styles.attr}
+    >
       <Icon name="database-outline" size={14} c={color.faint} />
       <T v="label" c={color.faint} style={{ fontSize: 11 }}>
-        {ATTRIBUTION}
+        Data provided by{' '}
+        <T v="label" c={color.text} style={{ fontSize: 11, textDecorationLine: 'underline' }}>
+          CoinGecko
+        </T>
         {time ? ` · ${time}` : ''}
       </T>
-    </View>
+    </Pressable>
   )
 }
 

@@ -19,3 +19,6 @@ export const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'
 
 export const explorerTx = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=${CLUSTER}`
 export const explorerAddress = (a: string) => `https://explorer.solana.com/address/${a}?cluster=${CLUSTER}`
+
+/** How Coinvac identifies itself to the wallet (Phantom refuses an identity without a uri). */
+export const APP_IDENTITY = { name: 'Coinvac', uri: 'https://github.com/theyuvan/coingecko', icon: 'favicon.ico' }
