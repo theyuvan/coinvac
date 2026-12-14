@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon, type IconName } from '@/components/ui/controls'
 import { T } from '@/components/ui/text'
 import { color, space } from '@/components/ui/theme'
+import { useRelays } from '@/lib/queries'
 
 const TABS: Record<string, { label: string; icon: IconName; active: IconName }> = {
   index: { label: 'Board', icon: 'shield-outline', active: 'shield-half-full' },
@@ -47,6 +48,8 @@ function NavBar({ state, navigateToTab }: BottomTabBarProps) {
 }
 
 export default function TabsLayout() {
+  // Keeps the relay SMS numbers cached while online, for SMS commands with no internet.
+  useRelays()
   return (
     <Tabs
       tabBar={(p) => <NavBar {...p} />}

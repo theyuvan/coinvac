@@ -38,7 +38,7 @@ export default function Ask() {
     retry: false,
     queryFn: () => cg.liquidityEvents(r!.token.topPool!, 'remove', 1),
   })
-  const numbers = useQuery({ queryKey: ['relayNumbers'], queryFn: cachedRelayNumbers })
+  const numbers = useQuery({ queryKey: ['relayNumbers'], queryFn: cachedRelayNumbers, refetchInterval: 30_000 })
 
   const level: Risk = !r
     ? 'ok'
@@ -266,7 +266,9 @@ export default function Ask() {
             <T v="small" c={color.muted}>
               Text <T v="smallStrong">? {(r?.token.symbol ?? query) || 'BONK'}</T> to a relay and the same report comes
               back by SMS.
-              {numbers.data?.length ? ` Relay: ${numbers.data[0]}` : ' No relay number is known yet.'}
+              {numbers.data?.length
+                ? ` Relay${numbers.data.length > 1 ? 's' : ''}: ${numbers.data.slice(0, 3).join(', ')}`
+                : ' No relay number is known yet.'}
             </T>
           </View>
         </View>

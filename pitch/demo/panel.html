@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=block" rel="stylesheet">
+<style>
+:root{--bg:#F7F6F2;--ink:#121417;--ink2:#2B2F36;--muted:#727780;--line:#E3E0D9;--acc:#FF5B1F}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:transparent}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+.serif i{font-style:italic;color:var(--acc)}
+.mono{font-family:"JetBrains Mono",monospace}
+/* phone window: the hole is transparent, everything around it is page */
+#hole{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);border-radius:46px;box-shadow:0 0 0 3000px var(--bg)}
+#bezel{position:absolute;left:calc(var(--x) - 12px);top:calc(var(--y) - 12px);width:calc(var(--w) + 24px);height:calc(var(--h) + 24px);
+  border:12px solid #15171A;border-radius:58px;box-shadow:0 40px 80px -40px rgba(18,20,23,.45)}
+#brand{position:absolute;left:130px;top:70px;display:flex;align-items:center;gap:16px;font-weight:700;font-size:26px;letter-spacing:-.01em}
+#brand img{width:46px;height:46px;border-radius:12px}
+#brand .tag{margin-left:10px;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700;
+  border:1.5px solid var(--line);border-radius:999px;padding:6px 14px}
+#text{position:absolute;left:130px;width:960px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{font-size:20px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:104px;line-height:1.0;margin-top:22px}
+p.say{margin-top:36px;font-size:33px;line-height:1.45;color:var(--ink2);font-weight:450;max-width:900px}
+#prog{position:absolute;left:130px;bottom:80px;display:flex;gap:8px}
+#prog b{width:34px;height:6px;border-radius:3px;background:#E3E0D9}
+#prog b.on{background:var(--acc)} #prog b.done{background:#F4B79E}
+/* full cards */
+#card{position:absolute;inset:0;background:radial-gradient(1200px 700px at 80% -10%,#FFF3EC 0%,rgba(255,243,236,0) 60%),var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#card img{width:132px;height:132px;border-radius:32px;margin-bottom:40px;box-shadow:0 24px 50px -24px rgba(18,20,23,.35)}
+#card h1{font-size:124px;margin-top:20px}
+#card .sub{margin-top:34px;font-size:30px;color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<script>
+const q = JSON.parse(decodeURIComponent(location.search.slice(1)));
+const r = document.documentElement.style;
+r.setProperty('--x', q.x + 'px'); r.setProperty('--y', q.y + 'px'); r.setProperty('--w', q.w + 'px'); r.setProperty('--h', q.h + 'px');
+let html = '';
+if (q.mode === 'base') {
+  html = `<div id="hole"></div><div id="bezel"></div>
+    <div id="brand"><img src="../logo.svg">Coinvac<span class="tag">Live demo &middot; devnet</span></div>`;
+} else if (q.mode === 'text') {
+  const bars = Array.from({length: q.n}, (_, i) => `<b class="${i < q.i ? 'done' : i === q.i ? 'on' : ''}"></b>`).join('');
+  html = `<div id="text">
+      <div class="eyebrow mono">Step ${String(q.i + 1).padStart(2, '0')} / ${q.n}</div>
+      <h1 class="serif">${q.title}</h1>
+      <p class="say">${q.say}</p>
+    </div><div id="prog">${bars}</div>`;
+} else {
+  html = `<div id="card"><img src="../logo.svg">
+      <div class="eyebrow mono">${q.eyebrow}</div>
+      <h1 class="serif">${q.title}</h1>
+      <div class="sub">${q.sub}</div></div>`;
+}
+document.body.innerHTML = html;
+</script>
+</body>
+</html>

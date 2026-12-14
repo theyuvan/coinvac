@@ -1,0 +1,294 @@
+{
+ "intro": {
+  "eyebrow": "Live demo",
+  "title": "On a real phone, on <i>Solana devnet</i>.",
+  "sub": "Real transactions. Live CoinGecko data. Nothing mocked.",
+  "say": "Now the live demo. A real Android phone, real devnet transactions, and live CoinGecko data."
+ },
+ "outro": {
+  "eyebrow": "Coinvac",
+  "title": "Your wallet's <i>emergency exit</i>.",
+  "sub": "Solana devnet &middot; CoinGecko data &middot; github.com/theyuvan/coingecko",
+  "say": "Coinvac. A rescue team for the tokens you hold, that acts when you can't."
+ },
+ "segments": [
+  {
+   "title": "Connect your wallet",
+   "pieces": [
+    [
+     10.3,
+     19.3,
+     1
+    ]
+   ],
+   "say": "Coinvac connects to Phantom through Mobile Wallet Adapter, so your keys never leave the wallet. The Board shows what's protected, your guards, and the tokens you hold."
+  },
+  {
+   "title": "Any phone is a relay",
+   "pieces": [
+    [
+     19.3,
+     21.5,
+     1,
+     1.5
+    ],
+    [
+     21.5,
+     24.95,
+     1
+    ]
+   ],
+   "say": "Any phone can become a relay, reachable by SMS. One switch, and it checks CoinGecko every fifteen seconds. A cloud relay keeps watch around the clock, even when every phone is off."
+  },
+  {
+   "title": "Ask and profile",
+   "pieces": [
+    [
+     26.3,
+     27.0,
+     1,
+     1.0
+    ],
+    [
+     27.0,
+     29.9,
+     1
+    ]
+   ],
+   "say": "The Ask tab pulls a CoinGecko report for any token, and the profile values the wallet with live prices."
+  },
+  {
+   "title": "Set a guard",
+   "pieces": [
+    [
+     30.5,
+     41.6,
+     1
+    ]
+   ],
+   "say": "Setting a guard takes seconds. Choose the signal to watch, here BONK's price on CoinGecko, and what counts as danger: for this demo, a tiny point one percent swing. Then how much to move, and the safe wallet, the only place the funds can ever go."
+  },
+  {
+   "title": "Approve in Phantom",
+   "pieces": [
+    [
+     48.3,
+     50.5,
+     1
+    ],
+    [
+     53.3,
+     56.0,
+     1
+    ],
+    [
+     56.0,
+     63.5,
+     6
+    ],
+    [
+     64.0,
+     66.6,
+     2
+    ]
+   ],
+   "say": "Phantom asks for approval and shows the network fee. One tap, and Coinvac sends the signed transaction."
+  },
+  {
+   "title": "Live on-chain",
+   "pieces": [
+    [
+     68.0,
+     70.4,
+     1
+    ],
+    [
+     70.4,
+     80.0,
+     1.25
+    ]
+   ],
+   "say": "The guard is live on-chain. Here's its account on Solana Explorer, owned by the Coinvac program."
+  },
+  {
+   "title": "Alerts by SMS",
+   "pieces": [
+    [
+     80.0,
+     88.5,
+     1
+    ]
+   ],
+   "say": "The relay also registers the guard by SMS, so alerts reach this phone even without mobile data. Every message carries a signature."
+  },
+  {
+   "title": "A route nobody can change",
+   "pieces": [
+    [
+     90.8,
+     91.8,
+     1,
+     5.5
+    ],
+    [
+     93.0,
+     97.5,
+     1
+    ]
+   ],
+   "say": "The route is fixed by the program: the guarded amount can only go to the safe wallet. Relays can trigger the move, but they can never choose where it goes. Back on the Board, the guard is watching."
+  },
+  {
+   "title": "Now, go offline",
+   "pieces": [
+    [
+     100.6,
+     102.8,
+     1
+    ],
+    [
+     103.6,
+     107.8,
+     1
+    ]
+   ],
+   "say": "Now mobile data goes off. The app can't reach the network anymore, but the guard lives on-chain, and the relays keep watching."
+  },
+  {
+   "title": "Ask by SMS",
+   "pieces": [
+    [
+     109.5,
+     118.0,
+     1.5
+    ],
+    [
+     118.0,
+     123.6,
+     2.5
+    ],
+    [
+     123.6,
+     129.3,
+     1,
+     2.0
+    ]
+   ],
+   "say": "But Coinvac still works over plain SMS. Text ASK BONK to a relay, and seconds later a CoinGecko report comes back: price, twenty four hour change, liquidity, top ten holder share, and whether mint and freeze authority are off. No internet needed."
+  },
+  {
+   "title": "Danger detected",
+   "pieces": [
+    [
+     144.0,
+     150.5,
+     1
+    ]
+   ],
+   "say": "Then BONK crosses the line. The guard arms, and the warning arrives by push and by SMS: the funds move to the safe wallet in five minutes, unless you reply STOP."
+  },
+  {
+   "title": "Reply STOP by SMS",
+   "pieces": [
+    [
+     150.5,
+     156.2,
+     1
+    ]
+   ],
+   "say": "We reply STOP by SMS, still offline. This guard was armed by the cloud relay, which has no SIM, so the relay that got the SMS answers: no pending rescue here. The rescue goes ahead."
+  },
+  {
+   "title": "Rescued",
+   "pieces": [
+    [
+     163.8,
+     175.8,
+     1
+    ]
+   ],
+   "say": "Back online, the relay has carried out the rescue. The tokens are in the safe wallet, and the guard shows exactly where they went."
+  },
+  {
+   "title": "Close and get rent back",
+   "pieces": [
+    [
+     182.5,
+     184.4,
+     1
+    ],
+    [
+     185.8,
+     188.0,
+     1
+    ],
+    [
+     188.0,
+     202.0,
+     7
+    ],
+    [
+     202.0,
+     205.8,
+     1
+    ]
+   ],
+   "say": "When it's done, close the guard. Phantom shows the rent coming back, and once it confirms, the account is closed and the rent is back in the wallet."
+  },
+  {
+   "title": "Proof on Explorer",
+   "pieces": [
+    [
+     206.6,
+     212.0,
+     1.25
+    ]
+   ],
+   "say": "And here is the close transaction, finalized on devnet."
+  },
+  {
+   "title": "Ask, online",
+   "pieces": [
+    [
+     216.45,
+     224.8,
+     1
+    ]
+   ],
+   "say": "Back online, the Ask tab shows the same CoinGecko data visually: the price chart, a rug risk score, top ten holder share, liquidity, and token authorities."
+  },
+  {
+   "title": "Your portfolio",
+   "pieces": [
+    [
+     228.2,
+     231.8,
+     1
+    ]
+   ],
+   "say": "And the profile shows the history: every step here was a real devnet transaction."
+  }
+ ],
+ "cuts": {
+  "3min": {
+   "file": "Coinvac-demo-3min.mp4",
+   "pitch_seconds": 13.6,
+   "steps": [
+    "Connect your wallet",
+    "Any phone is a relay",
+    "Set a guard",
+    "Approve in Phantom",
+    "Live on-chain",
+    "Alerts by SMS",
+    "A route nobody can change",
+    "Now, go offline",
+    "Ask by SMS",
+    "Danger detected",
+    "Rescued",
+    "Close and get rent back",
+    "Proof on Explorer",
+    "Ask, online"
+   ]
+  }
+ }
+}

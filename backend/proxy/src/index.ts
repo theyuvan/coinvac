@@ -234,7 +234,9 @@ async function faucet(req: Request, env: Env): Promise<Response> {
   tx.feePayer = payer.publicKey;
   tx.sign(payer);
   const sig = await conn.sendRawTransaction(tx.serialize());
-  await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+  // Poll over HTTP (Workers have no websockets). The app re-checks balances, so a slow
+  // confirmation is not an error: the transfer was already sent.
+  await confirmByPolling(conn, sig, lastValidBlockHeight).catch(() => {});
   return json({ ok: true, signature: sig, mint: mint.toBase58(), tokenAccount: ata.toBase58() });
 }
 

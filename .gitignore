@@ -26,7 +26,8 @@ android/build/
 # --- docs: only the root README is published ---
 *.md
 !/README.md
-docs/
+docs/*
+!docs/images/
 
 # --- local runtime state ---
 keys/
@@ -43,3 +44,16 @@ frontend/modules/*/android/build/
 
 # Firebase config for push
 google-services.json
+
+# pitch video renders and source videos
+pitch/frames/
+pitch/preview/
+pitch/build.html
+pitch/*.mp4
+pitch/*.jpg
+*.mp4
+pitch/demo/build/
+pitch/audio/
+pitch/*.wav
+pitch/logo.png
+__pycache__/

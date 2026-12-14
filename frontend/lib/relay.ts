@@ -154,12 +154,16 @@ export async function saveSmsNumber(raw: string): Promise<{ number: string; publ
 export async function startRelay(opts: { graceMs?: number } = {}): Promise<void> {
   if (engine || state.starting) return
   set({ starting: true, lastError: null })
+  let step = 'Loading the relay key'
   try {
+    const relayKeypair = await getRelayKey()
+    step = 'Registering this relay'
     await ensureRegistered()
+    step = 'Starting the relay'
     engine = await startAndroidRelay({
       connection,
       proxyBase: PROXY_URL,
-      relayKeypair: await getRelayKey(),
+      relayKeypair,
       store: asyncKV('fs:relay'),
       graceMs: opts.graceMs ?? GRACE_MS,
       pollMs: 15_000,
@@ -169,7 +173,8 @@ export async function startRelay(opts: { graceMs?: number } = {}): Promise<void>
     set({ on: true })
     log('Relay mode on')
   } catch (e) {
-    set({ lastError: (e as Error).message })
+    console.warn(`[relay] ${step} failed`, (e as Error)?.stack ?? e)
+    set({ lastError: `${step} failed: ${(e as Error)?.message ?? String(e)}` })
     throw e
   } finally {
     set({ starting: false })
