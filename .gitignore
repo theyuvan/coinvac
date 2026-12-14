@@ -28,6 +28,7 @@ android/build/
 !/README.md
 docs/*
 !docs/images/
+!docs/coinvac.md
 
 # --- local runtime state ---
 keys/
