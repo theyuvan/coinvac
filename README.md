@@ -7,8 +7,8 @@
 <p align="center"><b>Your wallet's emergency exit. Set a guard on a Solana token you hold. Relay phones watch it with CoinGecko data, and if it rugs, your tokens move to your own safe wallet, even while you sleep or have no internet.</b></p>
 
 <p align="center">
-  <a href="https://github.com/theyuvan/coingecko/releases/latest/download/Coinvac-1.0.0.apk"><b>Download the APK</b></a> ·
-  <a href="https://github.com/theyuvan/coingecko/releases/latest">Demo video</a> ·
+  <a href="https://github.com/theyuvan/coinvac/releases/latest/download/Coinvac-1.0.0.apk"><b>Download the APK</b></a> ·
+  <a href="https://github.com/theyuvan/coinvac/releases/latest">Demo video</a> ·
   <a href="#try-it-in-five-minutes">Try it</a> ·
   <a href="#how-coingecko-api-is-used">CoinGecko</a> ·
   <a href="#how-solana-mobile-is-used">Solana Mobile</a>
@@ -52,7 +52,7 @@ All screens are from the release APK on a Realme Android phone with Phantom on S
 Works on any Android 8+ phone in any country. You need no account and no real money: everything runs on Solana devnet.
 
 1. **Install a wallet.** Install [Phantom](https://phantom.com/download). In Phantom: Settings → Developer settings → turn on **Testnet mode** and pick **Solana Devnet**.
-2. **Install Coinvac.** Download [`Coinvac-1.0.0.apk`](https://github.com/theyuvan/coingecko/releases/latest/download/Coinvac-1.0.0.apk) on the phone and open it.
+2. **Install Coinvac.** Download [`Coinvac-1.0.0.apk`](https://github.com/theyuvan/coinvac/releases/latest/download/Coinvac-1.0.0.apk) on the phone and open it.
    - If Android asks, allow your browser or file manager to **install unknown apps**.
    - If Play Protect warns about an unknown developer, tap **More details → Install anyway**. The APK is signed with our release key; it is just not from the Play Store.
 3. **Connect.** Open Coinvac and tap **Continue**. Phantom opens through Mobile Wallet Adapter. Approve the connection.
@@ -188,7 +188,7 @@ Coinvac only makes sense on a phone: it reaches you by push and SMS, receives SM
 Requirements: Node 20+. For the program: Rust, Solana CLI 1.18+ and Anchor 0.30.1 (Linux, macOS or WSL), or push to GitHub and let [the CI workflow](.github/workflows/program.yml) build and test it.
 
 ```bash
-git clone https://github.com/theyuvan/coingecko.git && cd coingecko
+git clone https://github.com/theyuvan/coinvac.git && cd coingecko
 npm install
 git config core.hooksPath .githooks                         # refuses commits containing keys
 cp .env.example .env

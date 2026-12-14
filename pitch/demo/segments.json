@@ -8,7 +8,7 @@
  "outro": {
   "eyebrow": "Coinvac",
   "title": "Your wallet's <i>emergency exit</i>.",
-  "sub": "Solana devnet &middot; CoinGecko data &middot; github.com/theyuvan/coingecko",
+  "sub": "Solana devnet &middot; CoinGecko data &middot; github.com/theyuvan/coinvac",
   "say": "Coinvac. A rescue team for the tokens you hold, that acts when you can't."
  },
  "segments": [
